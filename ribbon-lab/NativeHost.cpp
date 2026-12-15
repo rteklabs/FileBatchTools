@@ -6,8 +6,10 @@
 #include <new>
 #include <cstdio>
 #include <cwchar>
+#include <vector>
 
 #ifdef FILEBATCH_EXPLORER
+static std::vector<UINT32> contextGroups;
 static void trace(const wchar_t* event, UINT32 id, unsigned value) {
     wchar_t path[MAX_PATH]{};
     DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
@@ -59,6 +61,7 @@ public:
     HRESULT STDMETHODCALLTYPE OnCreateUICommand(UINT32 id, UI_COMMANDTYPE type, IUICommandHandler** handler) override {
 #ifdef FILEBATCH_EXPLORER
         trace(L"create", id, static_cast<unsigned>(type));
+        if (type == UI_COMMANDTYPE_CONTEXT) contextGroups.push_back(id);
 #else
         (void)id; (void)type;
 #endif
@@ -84,11 +87,16 @@ public:
     }
     HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id, REFPROPERTYKEY key, const PROPVARIANT*, PROPVARIANT* value) override {
 #ifdef FILEBATCH_EXPLORER
+        if (IsEqualPropertyKey(key, UI_PKEY_ContextAvailable))
+            return UIInitPropertyFromUInt32(key, UI_CONTEXTAVAILABILITY_NOTAVAILABLE, value);
         if (id >= 30000 && id <= 30004) {
             trace(L"property", id, key.pid);
             static const wchar_t* labels[] = {L"FileBatch Tools", L"Batch Tools", L"Batch Rename", L"Convert Image", L"Quick JPEG"};
-            if (IsEqualPropertyKey(key, UI_PKEY_Label))
-                return UIInitPropertyFromString(key, labels[id - 30000], value);
+            if (IsEqualPropertyKey(key, UI_PKEY_Label)) {
+                HRESULT result = UIInitPropertyFromString(key, labels[id - 30000], value);
+                trace(L"label-result", id, static_cast<unsigned>(result));
+                return result;
+            }
         }
 #else
         (void)id; (void)key; (void)value;
@@ -186,6 +194,20 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     trace(L"before-ShowWindow", 0, 0);
     #endif
     #ifdef FILEBATCH_EXPLORER
+    (void)show;
+    // Hide contextual groups in the isolated host, using the documented state property.
+    PROPVARIANT unavailable{};
+    HRESULT contextInit = UIInitPropertyFromUInt32(UI_PKEY_ContextAvailable,
+        UI_CONTEXTAVAILABILITY_NOTAVAILABLE, &unavailable);
+    trace(L"context-init", 0, static_cast<unsigned>(contextInit));
+    if (SUCCEEDED(contextInit)) {
+        for (UINT32 id : contextGroups) {
+            HRESULT result = framework->SetUICommandProperty(id, UI_PKEY_ContextAvailable, unavailable);
+            trace(L"context-hide", id, static_cast<unsigned>(result));
+        }
+    }
+    HRESULT modes = framework->SetModes(UI_MAKEAPPMODE(0));
+    trace(L"set-modes", 0, static_cast<unsigned>(modes));
     // Runtime-only label override: isolates resource lookup from layout parsing.
     for (UINT32 id = 30000; id <= 30004; ++id) {
         HRESULT result = framework->InvalidateUICommand(id, UI_INVALIDATIONS_PROPERTY, &UI_PKEY_Label);
