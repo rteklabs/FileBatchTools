@@ -2,7 +2,7 @@
 // @id filebatch-native-ribbon
 // @name FileBatch Native Ribbon (experimental VM only)
 // @description Custom Explorer ribbon and selected-file operation bridge
-// @version 0.0.3
+// @version 0.0.4
 // @author rteklabs
 // @include explorer.exe
 // @architecture x86-64
@@ -205,14 +205,15 @@ static HRESULT IconProperty(UINT32 id,bool large,PROPVARIANT* out){
     wchar_t path[MAX_PATH]{};
     swprintf(path,MAX_PATH,L"%lsicons\\%u-%u.bmp",root,id,large?32:16);
     HBITMAP bitmap=static_cast<HBITMAP>(LoadImageW(nullptr,path,IMAGE_BITMAP,0,0,LR_LOADFROMFILE|LR_CREATEDIBSECTION));
-    if(!bitmap)return E_NOTIMPL;
+    if(!bitmap){Wh_Log(L"FileBatch icon load failed id=%u large=%d error=%lu",id,large,GetLastError());return E_NOTIMPL;}
     FbImageFactory* factory=nullptr;
     HRESULT hr=CoCreateInstance(fbImageFactoryCLSID,nullptr,CLSCTX_INPROC_SERVER,fbImageFactoryIID,reinterpret_cast<void**>(&factory));
-    if(FAILED(hr)||!factory){DeleteObject(bitmap);return FAILED(hr)?hr:E_FAIL;}
+    if(FAILED(hr)||!factory){Wh_Log(L"FileBatch icon factory failed hr=0x%08lx",(unsigned long)hr);DeleteObject(bitmap);return FAILED(hr)?hr:E_FAIL;}
     FbImage* image=nullptr;
     hr=factory->CreateImage(bitmap,1,&image); // UI_OWNERSHIP_COPY
     factory->Release();
     DeleteObject(bitmap);
+    Wh_Log(L"FileBatch icon factory result id=%u large=%d hr=0x%08lx",id,large,(unsigned long)hr);
     if(FAILED(hr)||!image)return FAILED(hr)?hr:E_FAIL;
     *out={};out->vt=VT_UNKNOWN;out->punkVal=reinterpret_cast<IUnknown*>(image);
     return S_OK;
@@ -244,6 +245,7 @@ public:
         if(IsEqualGUID(key.fmtid,fbLabelFormat) && key.pid==VT_LPWSTR)return fbString(labels[id-30000],out);
         if(IsEqualGUID(key.fmtid,fbEnabledFormat) && key.pid==VT_BOOL)return fbEnabled(out);
         if(id>=30002 && key.pid==VT_UNKNOWN){
+            Wh_Log(L"FileBatch image property request id=%u key=%lu",id,key.fmtid.Data1);
             if(IsEqualGUID(key.fmtid,fbLargeImageFormat))return IconProperty(id,true,out);
             if(IsEqualGUID(key.fmtid,fbSmallImageFormat))return IconProperty(id,false,out);
         }
@@ -312,8 +314,16 @@ public:
             if(SUCCEEDED(hr)){
                 for(UINT32 id=30002;id<=30004;++id){
                     const PROPERTYKEY large={fbLargeImageFormat,VT_UNKNOWN}, small={fbSmallImageFormat,VT_UNKNOWN};
-                    inner->InvalidateUICommand(id,4,&large);
-                    inner->InvalidateUICommand(id,4,&small);
+                    // Explicitly assign image properties instead of relying on lazy invalidation.
+                    for(const auto* key : {&large,&small}){
+                        PROPVARIANT value{};
+                        HRESULT iconHr=IconProperty(id,key==&large,&value);
+                        if(SUCCEEDED(iconHr)){
+                            HRESULT setHr=inner->SetUICommandProperty(id,*key,value);
+                            Wh_Log(L"FileBatch icon set id=%u large=%d hr=0x%08lx",id,key==&large,(unsigned long)setHr);
+                            PropVariantClear(&value);
+                        }
+                    }
                 }
                 inner->FlushPendingInvalidations();
             }
@@ -340,7 +350,7 @@ static HRESULT WINAPI CreateHook(REFCLSID cls,IUnknown* outer,DWORD ctx,REFIID i
     return hr;
 }
 BOOL Wh_ModInit(){
-    Wh_Log(L"FileBatch native v0.0.3 init");
+    Wh_Log(L"FileBatch native v0.0.4 init");
     wchar_t path[MAX_PATH]{};
     swprintf(path,MAX_PATH,L"%lsvm-opt-in.txt",root);
     if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){Wh_Log(L"VM opt-in absent; inactive");return FALSE;}
