@@ -83,7 +83,7 @@ public:
     }
     HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id, REFPROPERTYKEY key, const PROPVARIANT*, PROPVARIANT*) override {
 #ifdef FILEBATCH_EXPLORER
-        trace(L"property", id, key.pid);
+        if (id >= 30000 && id <= 30004) trace(L"property", id, key.pid);
 #else
         (void)id; (void)key;
 #endif
@@ -120,7 +120,13 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+    #ifdef FILEBATCH_EXPLORER
+    trace(L"startup", 0, 0);
+    #endif
     HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+#ifdef FILEBATCH_EXPLORER
+    trace(L"CoInitializeEx", 0, static_cast<unsigned>(hr));
+#endif
     if (FAILED(hr)) return 1;
     WNDCLASSW cls{};
     cls.lpfnWndProc = WindowProc; cls.hInstance = instance;
@@ -134,12 +140,22 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     RibbonApp* app = new (std::nothrow) RibbonApp();
     if (!app) { DestroyWindow(window); CoUninitialize(); return 4; }
     bool initialized = false;
+    #ifdef FILEBATCH_EXPLORER
+    trace(L"before-CoCreateInstance", 0, 0);
+    #endif
     hr = CoCreateInstance(CLSID_UIRibbonFramework, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&framework));
     if (SUCCEEDED(hr)) {
+        #ifdef FILEBATCH_EXPLORER
+        trace(L"before-Initialize", 0, 0);
+        #endif
         hr = framework->Initialize(window, app);
         initialized = SUCCEEDED(hr);
         #if defined(FILEBATCH_EXPLORER)
-        if (initialized) hr = framework->LoadUI(instance, L"EXPLORER_RIBBON");
+        trace(L"Initialize", 0, static_cast<unsigned>(hr));
+        if (initialized) {
+            trace(L"before-LoadUI", 0, 0);
+            hr = framework->LoadUI(instance, L"EXPLORER_RIBBON");
+        }
 #elif defined(FILEBATCH_INSERTED)
         if (initialized) hr = framework->LoadUI(instance, L"DIFF_tab_RIBBON");
 #else
@@ -160,7 +176,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         }
         DestroyWindow(window); CoUninitialize(); return 5;
     }
+    #ifdef FILEBATCH_EXPLORER
+    trace(L"before-ShowWindow", 0, 0);
+    #endif
     ShowWindow(window, show); UpdateWindow(window);
+#ifdef FILEBATCH_EXPLORER
+    trace(L"after-ShowWindow", 0, 0);
+#endif
     MSG msg{}; BOOL result;
     while ((result = GetMessageW(&msg, nullptr, 0, 0)) > 0) { TranslateMessage(&msg); DispatchMessageW(&msg); }
     if (framework) { framework->Destroy(); framework->Release(); framework = nullptr; }
