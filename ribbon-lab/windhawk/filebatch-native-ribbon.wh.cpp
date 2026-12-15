@@ -2,15 +2,69 @@
 // @id filebatch-native-ribbon
 // @name FileBatch Native Ribbon (experimental VM only)
 // @description Custom Explorer ribbon and test command callbacks
-// @version 0.0.1
+// @version 0.0.2
 // @author rteklabs
 // @include explorer.exe
 // @architecture x86-64
 // @compilerOptions -lole32 -luuid -lbcrypt -lpropsys
 // ==/WindhawkMod==
 #include <windows.h>
-#include <uiribbon.h>
-#include <uiribbonpropertyhelpers.h>
+#include <objbase.h>
+#include <propidl.h>
+#include <wchar.h>
+#include <string.h>
+
+// Minimal Windows Ribbon COM ABI, matching the published SDK interface order.
+// Keep this self-contained for Windhawk's MinGW-based compiler.
+using UI_VIEWTYPE = INT32;
+using UI_VIEWVERB = INT32;
+using UI_COMMANDTYPE = INT32;
+using UI_EXECUTIONVERB = INT32;
+using UI_INVALIDATIONS = INT32;
+static constexpr UI_EXECUTIONVERB UI_EXECUTIONVERB_EXECUTE = 0;
+struct IUISimplePropertySet;
+struct IUICommandHandler : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Execute(UINT32, UI_EXECUTIONVERB, const PROPERTYKEY*, const PROPVARIANT*, IUISimplePropertySet*) = 0;
+    virtual HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32, const PROPERTYKEY&, const PROPVARIANT*, PROPVARIANT*) = 0;
+};
+struct IUIApplication : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE OnViewChanged(UINT32, UI_VIEWTYPE, IUnknown*, UI_VIEWVERB, INT32) = 0;
+    virtual HRESULT STDMETHODCALLTYPE OnCreateUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler**) = 0;
+    virtual HRESULT STDMETHODCALLTYPE OnDestroyUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler*) = 0;
+};
+struct IUIFramework : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Initialize(HWND, IUIApplication*) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Destroy() = 0;
+    virtual HRESULT STDMETHODCALLTYPE LoadUI(HINSTANCE, LPCWSTR) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetView(UINT32, REFIID, void**) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetUICommandProperty(UINT32, const PROPERTYKEY&, PROPVARIANT*) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetUICommandProperty(UINT32, const PROPERTYKEY&, const PROPVARIANT&) = 0;
+    virtual HRESULT STDMETHODCALLTYPE InvalidateUICommand(UINT32, UI_INVALIDATIONS, const PROPERTYKEY*) = 0;
+    virtual HRESULT STDMETHODCALLTYPE FlushPendingInvalidations() = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetModes(INT32) = 0;
+};
+static constexpr GUID fbHandlerIID = {0x75ae0a2d,0xdc03,0x4c9f,{0x88,0x83,0x06,0x96,0x60,0xd0,0xbe,0xb6}};
+static constexpr GUID fbAppIID = {0xd428903c,0x729a,0x491d,{0x91,0x0d,0x68,0x2a,0x08,0xff,0x25,0x22}};
+static constexpr GUID fbFrameworkIID = {0xf4f0385d,0x6872,0x43a8,{0xad,0x09,0x4c,0x33,0x9c,0xb3,0xf5,0xc5}};
+static constexpr GUID fbLabelFormat = {4,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
+static constexpr GUID fbEnabledFormat = {1,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
+static HRESULT fbString(const wchar_t* str, PROPVARIANT* out) {
+    const size_t bytes = (wcslen(str)+1)*sizeof(wchar_t);
+    auto p = static_cast<wchar_t*>(CoTaskMemAlloc(bytes));
+    if(!p) return E_OUTOFMEMORY;
+    memcpy(p,str,bytes);
+    *out = {};
+    out->vt = VT_LPWSTR;
+    out->pwszVal = p;
+    return S_OK;
+}
+static HRESULT fbEnabled(PROPVARIANT* out) {
+    *out = {};
+    out->vt = VT_BOOL;
+    out->boolVal = VARIANT_TRUE;
+    return S_OK;
+}
+
 #include <bcrypt.h>
 #include <atomic>
 #include <new>
@@ -55,7 +109,7 @@ public:
     explicit Handler(HWND w):hwnd(w){}
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out) override {
         if(!out)return E_POINTER; *out=nullptr;
-        if(iid!=IID_IUnknown && iid!=__uuidof(IUICommandHandler))return E_NOINTERFACE;
+        if(iid!=IID_IUnknown && iid!=fbHandlerIID)return E_NOINTERFACE;
         *out=static_cast<IUICommandHandler*>(this);AddRef();return S_OK;
     }
     ULONG STDMETHODCALLTYPE AddRef() override{return ++refs;}
@@ -67,10 +121,10 @@ public:
         }
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id,REFPROPERTYKEY key,const PROPVARIANT*,PROPVARIANT* out) override{
+    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id,const PROPERTYKEY& key,const PROPVARIANT*,PROPVARIANT* out) override{
         if(!custom(id)||!out)return E_NOTIMPL;
-        if(IsEqualPropertyKey(key,UI_PKEY_Label))return UIInitPropertyFromString(key,labels[id-30000],out);
-        if(IsEqualPropertyKey(key,UI_PKEY_Enabled))return UIInitPropertyFromBoolean(key,TRUE,out);
+        if(IsEqualGUID(key.fmtid,fbLabelFormat) && key.pid==VT_LPWSTR)return fbString(labels[id-30000],out);
+        if(IsEqualGUID(key.fmtid,fbEnabledFormat) && key.pid==VT_BOOL)return fbEnabled(out);
         return E_NOTIMPL;
     }
 };
@@ -85,7 +139,7 @@ public:
     bool valid()const{return handler!=nullptr;}
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out)override{
         if(!out)return E_POINTER;*out=nullptr;
-        if(iid==IID_IUnknown||iid==__uuidof(IUIApplication)){*out=static_cast<IUIApplication*>(this);AddRef();return S_OK;}
+        if(iid==IID_IUnknown||iid==fbAppIID){*out=static_cast<IUIApplication*>(this);AddRef();return S_OK;}
         return E_NOINTERFACE;
     }
     ULONG STDMETHODCALLTYPE AddRef()override{return ++refs;}
@@ -113,7 +167,7 @@ public:
     ~Framework(){inner->Release();if(app)app->Release();}
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out)override{
         if(!out)return E_POINTER;*out=nullptr;
-        if(iid==IID_IUnknown||iid==__uuidof(IUIFramework)){*out=static_cast<IUIFramework*>(this);AddRef();return S_OK;}
+        if(iid==IID_IUnknown||iid==fbFrameworkIID){*out=static_cast<IUIFramework*>(this);AddRef();return S_OK;}
         return E_NOINTERFACE;
     }
     ULONG STDMETHODCALLTYPE AddRef()override{return ++refs;}
@@ -139,8 +193,8 @@ public:
         return inner->LoadUI(module,name);
     }
     HRESULT STDMETHODCALLTYPE GetView(UINT32 id,REFIID iid,void** out)override{return inner->GetView(id,iid,out);}
-    HRESULT STDMETHODCALLTYPE GetUICommandProperty(UINT32 id,REFPROPERTYKEY key,PROPVARIANT* out)override{return inner->GetUICommandProperty(id,key,out);}
-    HRESULT STDMETHODCALLTYPE SetUICommandProperty(UINT32 id,REFPROPERTYKEY key,REFPROPVARIANT value)override{return inner->SetUICommandProperty(id,key,value);}
+    HRESULT STDMETHODCALLTYPE GetUICommandProperty(UINT32 id,const PROPERTYKEY& key,PROPVARIANT* out)override{return inner->GetUICommandProperty(id,key,out);}
+    HRESULT STDMETHODCALLTYPE SetUICommandProperty(UINT32 id,const PROPERTYKEY& key,const PROPVARIANT& value)override{return inner->SetUICommandProperty(id,key,value);}
     HRESULT STDMETHODCALLTYPE InvalidateUICommand(UINT32 id,UI_INVALIDATIONS flags,const PROPERTYKEY* key)override{return inner->InvalidateUICommand(id,flags,key);}
     HRESULT STDMETHODCALLTYPE FlushPendingInvalidations()override{return inner->FlushPendingInvalidations();}
     HRESULT STDMETHODCALLTYPE SetModes(INT32 modes)override{return inner->SetModes(modes);}
@@ -149,7 +203,7 @@ using CreateFn=decltype(&CoCreateInstance);
 static CreateFn originalCreate;
 static HRESULT WINAPI CreateHook(REFCLSID cls,IUnknown* outer,DWORD ctx,REFIID iid,LPVOID* out){
     auto hr=originalCreate(cls,outer,ctx,iid,out);
-    if(SUCCEEDED(hr)&&out&&*out&&!outer&&cls==ribbonClass&&iid==__uuidof(IUIFramework)){
+    if(SUCCEEDED(hr)&&out&&*out&&!outer&&cls==ribbonClass&&iid==fbFrameworkIID){
         auto p=new(std::nothrow) Framework(static_cast<IUIFramework*>(*out));
         if(p){*out=static_cast<IUIFramework*>(p);Wh_Log(L"FileBatch framework wrapped");}
     }
