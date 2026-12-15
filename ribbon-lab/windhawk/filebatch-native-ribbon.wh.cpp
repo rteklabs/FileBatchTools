@@ -1,12 +1,12 @@
 // ==WindhawkMod==
 // @id filebatch-native-ribbon
 // @name FileBatch Native Ribbon (experimental VM only)
-// @description Custom Explorer ribbon and test command callbacks
-// @version 0.0.2
+// @description Custom Explorer ribbon and selected-file operation bridge
+// @version 0.0.3
 // @author rteklabs
 // @include explorer.exe
 // @architecture x86-64
-// @compilerOptions -lole32 -luuid -lbcrypt -lpropsys
+// @compilerOptions -lole32 -luuid -lbcrypt -lpropsys -loleaut32 -lgdi32
 // ==/WindhawkMod==
 #include <windows.h>
 #include <objbase.h>
@@ -69,6 +69,10 @@ static HRESULT fbEnabled(PROPVARIANT* out) {
 #include <atomic>
 #include <new>
 #include <cwchar>
+#include <vector>
+#include <string>
+#include <exdisp.h>
+#include <shldisp.h>
 
 // The locally prepared resource DLL is never distributed with this source.
 // Explicit VM opt-in: create vm-opt-in.txt alongside the DLL.
@@ -102,6 +106,90 @@ static bool OriginalMatches(HINSTANCE module, LPCWSTR name) {
     for(unsigned i=0;i<32;++i){hex[i*2]=L"0123456789abcdef"[digest[i]>>4];hex[i*2+1]=L"0123456789abcdef"[digest[i]&15];}
     return wcscmp(hex,L"00074509b646a96372b0d58a51b98d237e2702d4b83f3db22b1ea9e27e81fca0")==0;
 }
+
+// Obtain the selected filesystem items from the specific Explorer frame.
+// ShellWindows is used on the originating STA; no foreground-window guessing.
+static bool LaunchSelected(HWND hwnd, UINT32 id) {
+    IShellWindows* windows=nullptr;
+    HRESULT hr=CoCreateInstance(CLSID_ShellWindows,nullptr,CLSCTX_ALL,IID_IShellWindows,reinterpret_cast<void**>(&windows));
+    if(FAILED(hr)||!windows)return false;
+    std::vector<std::wstring> paths;
+    long count=0; windows->get_Count(&count);
+    unsigned matches=0;
+    for(long i=0;i<count;++i){
+        VARIANT index{};index.vt=VT_I4;index.lVal=i;
+        IDispatch* dispatch=nullptr;
+        if(FAILED(windows->Item(index,&dispatch))||!dispatch)continue;
+        IWebBrowser2* browser=nullptr;
+        if(SUCCEEDED(dispatch->QueryInterface(IID_IWebBrowser2,reinterpret_cast<void**>(&browser)))&&browser){
+            SHANDLE_PTR candidate=0;
+            if(SUCCEEDED(browser->get_HWND(&candidate))&&reinterpret_cast<HWND>(candidate)==GetAncestor(hwnd,GA_ROOT)){
+                ++matches;
+                IDispatch* document=nullptr;
+                if(SUCCEEDED(browser->get_Document(&document))&&document){
+                    IShellFolderViewDual* view=nullptr;
+                    if(SUCCEEDED(document->QueryInterface(IID_IShellFolderViewDual,reinterpret_cast<void**>(&view)))&&view){
+                        FolderItems* items=nullptr;
+                        if(SUCCEEDED(view->SelectedItems(&items))&&items){
+                            long n=0;items->get_Count(&n);
+                            for(long j=0;j<n;++j){
+                                VARIANT itemIndex{};itemIndex.vt=VT_I4;itemIndex.lVal=j;
+                                FolderItem* item=nullptr;
+                                if(SUCCEEDED(items->Item(itemIndex,&item))&&item){
+                                    BSTR path=nullptr;
+                                    if(SUCCEEDED(item->get_Path(&path))&&path){
+                                        DWORD attr=GetFileAttributesW(path);
+                                        if(attr!=INVALID_FILE_ATTRIBUTES&&!(attr&FILE_ATTRIBUTE_DIRECTORY)&&wcspbrk(path,L"\r\n")==nullptr)
+                                            paths.emplace_back(path,SysStringLen(path));
+                                        SysFreeString(path);
+                                    }
+                                    item->Release();
+                                }
+                            }
+                            items->Release();
+                        }
+                        view->Release();
+                    }
+                    document->Release();
+                }
+            }
+            browser->Release();
+        }
+        dispatch->Release();
+    }
+    windows->Release();
+    if(matches!=1||paths.empty()){
+        MessageBoxW(hwnd,L"Select one or more files in this Explorer window. Folders and ambiguous windows are not processed.",L"FileBatch Tools",MB_OK|MB_ICONINFORMATION);
+        return true;
+    }
+    // Manifest has the same UTF-16 contract as the proven Classic Explorer toolbar.
+    wchar_t temp[MAX_PATH]{}, manifest[MAX_PATH]{};
+    DWORD n=GetTempPathW(MAX_PATH,temp);
+    if(!n||n>=MAX_PATH||!GetTempFileNameW(temp,L"FBT",0,manifest))return false;
+    HANDLE file=CreateFileW(manifest,GENERIC_WRITE,0,nullptr,TRUNCATE_EXISTING,FILE_ATTRIBUTE_TEMPORARY,nullptr);
+    if(file==INVALID_HANDLE_VALUE){DeleteFileW(manifest);return false;}
+    auto write=[&](const void* data,DWORD size){DWORD actual=0;return WriteFile(file,data,size,&actual,nullptr)&&actual==size;};
+    const wchar_t bom=0xfeff;
+    bool ok=write(&bom,sizeof(bom));
+    for(const auto& path:paths){
+        if(path.size()>32767){ok=false;break;}
+        ok=ok&&write(path.data(),static_cast<DWORD>(path.size()*sizeof(wchar_t)))&&write(L"\r\n",4);
+    }
+    CloseHandle(file);
+    if(!ok){DeleteFileW(manifest);return false;}
+    const wchar_t* mode=id==30002?L"rename":id==30003?L"convert":L"jpeg";
+    const wchar_t* python=L"C:\\Python314\\pythonw.exe";
+    const wchar_t* script=L"D:\\Scripts\\FileBatchTools\\filebatch.pyw";
+    std::wstring command=L"\""+std::wstring(python)+L"\" \""+script+L"\" --toolbar "+mode+L" \""+manifest+L"\"";
+    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+    if(!CreateProcessW(python,&command[0],nullptr,nullptr,FALSE,0,nullptr,L"D:\\Scripts\\FileBatchTools",&si,&pi)){
+        DeleteFileW(manifest);return false;
+    }
+    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+    Wh_Log(L"FileBatch launched mode=%ls files=%u",mode,static_cast<unsigned>(paths.size()));
+    return true;
+}
+
 class Handler final: public IUICommandHandler {
     std::atomic<ULONG> refs{1};
     HWND hwnd;
@@ -117,7 +205,7 @@ public:
     HRESULT STDMETHODCALLTYPE Execute(UINT32 id,UI_EXECUTIONVERB verb,const PROPERTYKEY*,const PROPVARIANT*,IUISimplePropertySet*) override{
         if(custom(id)&&id>=30002&&verb==UI_EXECUTIONVERB_EXECUTE){
             Wh_Log(L"FileBatch execute %u",id);
-            MessageBoxW(hwnd,labels[id-30000],L"FileBatch native callback (test only)",MB_OK);
+            if(!LaunchSelected(hwnd,id)) MessageBoxW(hwnd,L"Unable to launch FileBatch Tools. Check the Python and application paths.",L"FileBatch Tools",MB_OK|MB_ICONERROR);
         }
         return S_OK;
     }
