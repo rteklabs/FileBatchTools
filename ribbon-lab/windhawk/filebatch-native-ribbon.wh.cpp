@@ -2,11 +2,11 @@
 // @id filebatch-native-ribbon
 // @name FileBatch Native Ribbon (experimental VM only)
 // @description Custom Explorer ribbon and selected-file operation bridge
-// @version 0.0.4
+// @version 0.0.5
 // @author rteklabs
 // @include explorer.exe
 // @architecture x86-64
-// @compilerOptions -lole32 -luuid -lbcrypt -lpropsys -loleaut32 -lgdi32
+// @compilerOptions -lole32 -luuid -lbcrypt -lpropsys -loleaut32 -lgdi32 -lwindowscodecs
 // ==/WindhawkMod==
 #include <windows.h>
 #include <objbase.h>
@@ -73,6 +73,7 @@ static HRESULT fbEnabled(PROPVARIANT* out) {
 #include <string>
 #include <exdisp.h>
 #include <shldisp.h>
+#include <wincodec.h>
 
 // The locally prepared resource DLL is never distributed with this source.
 // Explicit VM opt-in: create vm-opt-in.txt alongside the DLL.
@@ -201,10 +202,63 @@ static constexpr GUID fbImageFactoryIID={0x18aba7f3,0x4c1c,0x4ba2,{0xbf,0x6c,0xf
 static constexpr GUID fbLargeImageFormat={7,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
 static constexpr GUID fbSmallImageFormat={9,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
 
+
+// Decode PNG into a top-down, 32-bit premultiplied BGRA DIB for UIRibbon.
+// No WPF or managed runtime inside Explorer.
+static HBITMAP LoadPngIcon(const wchar_t* path, UINT expectedSize) {
+    IWICImagingFactory* wic=nullptr;
+    IWICBitmapDecoder* decoder=nullptr;
+    IWICBitmapFrameDecode* frame=nullptr;
+    IWICFormatConverter* converter=nullptr;
+    HBITMAP bitmap=nullptr;
+    void* pixels=nullptr;
+    UINT w=0,h=0;
+    HRESULT hr=CoCreateInstance(CLSID_WICImagingFactory,nullptr,CLSCTX_INPROC_SERVER,
+        IID_IWICImagingFactory,reinterpret_cast<void**>(&wic));
+    if(SUCCEEDED(hr))hr=wic->CreateDecoderFromFilename(path,nullptr,GENERIC_READ,WICDecodeMetadataCacheOnLoad,&decoder);
+    if(SUCCEEDED(hr))hr=decoder->GetFrame(0,&frame);
+    if(SUCCEEDED(hr))hr=frame->GetSize(&w,&h);
+    if(SUCCEEDED(hr)&&(w!=expectedSize||h!=expectedSize))hr=E_INVALIDARG;
+    if(SUCCEEDED(hr))hr=wic->CreateFormatConverter(&converter);
+    if(SUCCEEDED(hr))hr=converter->Initialize(frame,GUID_WICPixelFormat32bppPBGRA,
+        WICBitmapDitherTypeNone,nullptr,0.0,WICBitmapPaletteTypeCustom);
+    if(SUCCEEDED(hr)){
+        BITMAPINFO info{};
+        info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth=static_cast<LONG>(w);
+        info.bmiHeader.biHeight=-static_cast<LONG>(h);
+        info.bmiHeader.biPlanes=1;
+        info.bmiHeader.biBitCount=32;
+        info.bmiHeader.biCompression=BI_RGB;
+        bitmap=CreateDIBSection(nullptr,&info,DIB_RGB_COLORS,&pixels,nullptr,0);
+        if(!bitmap||!pixels)hr=E_OUTOFMEMORY;
+    }
+    if(SUCCEEDED(hr))hr=converter->CopyPixels(nullptr,w*4,w*h*4,static_cast<BYTE*>(pixels));
+    if(SUCCEEDED(hr)){
+        UINT visible=0,transparent=0;
+        const BYTE* data=static_cast<const BYTE*>(pixels);
+        for(UINT i=0;i<w*h;++i){
+            if(data[i*4+3])++visible;else ++transparent;
+        }
+        Wh_Log(L"FileBatch PNG decoded %u x %u visible=%u transparent=%u",w,h,visible,transparent);
+        if(!visible||!transparent)hr=E_FAIL;
+    }
+    if(converter)converter->Release();
+    if(frame)frame->Release();
+    if(decoder)decoder->Release();
+    if(wic)wic->Release();
+    if(FAILED(hr)){
+        if(bitmap)DeleteObject(bitmap);
+        Wh_Log(L"FileBatch PNG decode failed hr=0x%08lx",(unsigned long)hr);
+        return nullptr;
+    }
+    return bitmap;
+}
+
 static HRESULT IconProperty(UINT32 id,bool large,PROPVARIANT* out){
     wchar_t path[MAX_PATH]{};
-    swprintf(path,MAX_PATH,L"%lsicons\\%u-%u.bmp",root,id,large?32:16);
-    HBITMAP bitmap=static_cast<HBITMAP>(LoadImageW(nullptr,path,IMAGE_BITMAP,0,0,LR_LOADFROMFILE|LR_CREATEDIBSECTION));
+    swprintf(path,MAX_PATH,L"%lsicons\\%u-%u.png",root,id,large?32:16);
+    HBITMAP bitmap=LoadPngIcon(path,large?32:16);
     if(!bitmap){Wh_Log(L"FileBatch icon load failed id=%u large=%d error=%lu",id,large,GetLastError());return E_NOTIMPL;}
     FbImageFactory* factory=nullptr;
     HRESULT hr=CoCreateInstance(fbImageFactoryCLSID,nullptr,CLSCTX_INPROC_SERVER,fbImageFactoryIID,reinterpret_cast<void**>(&factory));
@@ -311,22 +365,6 @@ public:
             Wh_Log(L"FileBatch loading VM candidate");
             auto hr=inner->LoadUI(resources,L"EXPLORER_RIBBON");
             Wh_Log(L"FileBatch candidate LoadUI HRESULT=0x%08lx",(unsigned long)hr);
-            if(SUCCEEDED(hr)){
-                for(UINT32 id=30002;id<=30004;++id){
-                    const PROPERTYKEY large={fbLargeImageFormat,VT_UNKNOWN}, small={fbSmallImageFormat,VT_UNKNOWN};
-                    // Explicitly assign image properties instead of relying on lazy invalidation.
-                    for(const auto* key : {&large,&small}){
-                        PROPVARIANT value{};
-                        HRESULT iconHr=IconProperty(id,key==&large,&value);
-                        if(SUCCEEDED(iconHr)){
-                            HRESULT setHr=inner->SetUICommandProperty(id,*key,value);
-                            Wh_Log(L"FileBatch icon set id=%u large=%d hr=0x%08lx",id,key==&large,(unsigned long)setHr);
-                            PropVariantClear(&value);
-                        }
-                    }
-                }
-                inner->FlushPendingInvalidations();
-            }
             // Do not retry a partially initialized framework in place.
             return hr;
         }
@@ -350,7 +388,7 @@ static HRESULT WINAPI CreateHook(REFCLSID cls,IUnknown* outer,DWORD ctx,REFIID i
     return hr;
 }
 BOOL Wh_ModInit(){
-    Wh_Log(L"FileBatch native v0.0.4 init");
+    Wh_Log(L"FileBatch native v0.0.5 init");
     wchar_t path[MAX_PATH]{};
     swprintf(path,MAX_PATH,L"%lsvm-opt-in.txt",root);
     if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){Wh_Log(L"VM opt-in absent; inactive");return FALSE;}
