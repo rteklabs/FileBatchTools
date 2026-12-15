@@ -35,3 +35,8 @@ Fast Explorer workflow for real-estate listing files: multi-file renaming and of
 - Toolbar rename explicitly defaults to in-place with preview/confirmation. JPEG uses same-folder copies, original names and confirmation. No destructive conversions. Undo after completed rename remains future work.
 - Open-Shell stores user settings under `HKCU\Software\OpenShell\ClassicExplorer\Settings`; its installer manages its own binaries and registry. FileBatch never changes these automatically. Temporary selection lists are created by Open-Shell (host-chosen location, typically temp directory) and deleted after parsing. Document host changes separately from FileBatch integration.
 - No automatic startup, agent mutation endpoint, cloud or paid services. Keep VERSION/DEVLOG/README/AGENTS updated and commit to main once repo is provided. Tests: `python -m unittest discover -s tests`.
+
+## Opt-in Ribbon Lab research
+- Active development on main only. The stable toolbar contract remains in force. Read-only standalone native host and binary research under `ribbon-lab/` are permitted; no production Explorer modification. VM proof and explicit approval required before runtime integration.
+- Generated samples, reports, extracted Microsoft resources and native host build outputs stay under Git-ignored `ribbon-lab/build/`; never publish extracted Windows resources. No new external storage. Local research ZIP is ignored.
+- Run `python ribbon-lab/roundtrip.py` for partial byte-exact reconstruction; unknown sections remain opaque. Do not treat this as a full compiler or relocation proof.
