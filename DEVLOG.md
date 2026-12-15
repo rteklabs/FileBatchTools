@@ -19,3 +19,5 @@
 - Partial roundtrip.py passed exact byte comparison on all seven uploaded binaries in the analysis environment. Opaque sections and group payloads retained; relocation and native Explorer integration remain unimplemented.
 
 - User confirmed round-trip and fixed-length mutation on Windows; uploaded relocated.bml verified against the expected SHA256. Standalone second-tab insertion tested against uploaded base/group/tab samples: 1,858 bytes, exact compiler match. Sample-specific offsets and donor template; no general Explorer insertion or runtime proof yet. Output stays under ignored ribbon-lab/build/diff/.
+
+- User confirmed standalone inserted ribbon renders; callbacks remain test-only. Offline Explorer candidate built from supplied 39,972-byte original and ids.bml donor: 40,382 bytes, 277 commands, 345 references, 43 relocated list pointers; all existing reference node headers preserved. Candidate and JSON report remain under ignored build/research. Exact input hash gates, placeholder labels, no system modification. Runtime validation and full resource collision checks pending.
