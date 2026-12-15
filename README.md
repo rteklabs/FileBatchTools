@@ -59,3 +59,7 @@ Optional host: Open-Shell Classic Explorer, from https://github.com/Open-Shell/O
 The `%4` placeholder passes all selected paths in a Unicode temporary list, which FileBatch removes after reading. No additional resident FileBatch service, no custom DLL in Explorer, and no new FileBatch registry entries are required. Toolbar setup is manual to avoid replacing existing Explorer toolbar settings. Undo after successful rename is not implemented yet; test with disposable copies first.
 
 Reference: https://wa2l-wintools.sourceforge.net/chm/openshell/ClassicExplorer.html (Toolbar Buttons, custom commands). Host compatibility and GUI behavior must be checked on Windows; adapter unit tests can run on any platform: `python -m unittest discover -s tests`.
+
+## Experimental native ribbon research and release plans
+
+The separate `ribbon-lab/` prototype has displayed the FileBatch Tools native tab and icons on one Windows 10 x64 configuration, and native command launches have been observed. It is not part of the stable installer. Windows 11 modern ribbon and broader build compatibility are unverified. See [AGENTS.md](AGENTS.md) for engineering notes and [RELEASE_ROADMAP.md](RELEASE_ROADMAP.md) for the planned standalone EXE, installer, uninstaller and optional native add-on. No public packaged build is available yet.
