@@ -2,6 +2,7 @@
 #define _UNICODE
 #include <windows.h>
 #include <uiribbon.h>
+#include <uiribbonpropertyhelpers.h>
 #include <new>
 #include <cstdio>
 #include <cwchar>
@@ -81,11 +82,16 @@ public:
         MessageBoxW(window, label, L"Ribbon Lab - command test only", MB_OK | MB_ICONINFORMATION);
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id, REFPROPERTYKEY key, const PROPVARIANT*, PROPVARIANT*) override {
+    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id, REFPROPERTYKEY key, const PROPVARIANT*, PROPVARIANT* value) override {
 #ifdef FILEBATCH_EXPLORER
-        if (id >= 30000 && id <= 30004) trace(L"property", id, key.pid);
+        if (id >= 30000 && id <= 30004) {
+            trace(L"property", id, key.pid);
+            static const wchar_t* labels[] = {L"FileBatch Tools", L"Batch Tools", L"Batch Rename", L"Convert Image", L"Quick JPEG"};
+            if (IsEqualPropertyKey(key, UI_PKEY_Label))
+                return UIInitPropertyFromString(key, labels[id - 30000], value);
+        }
 #else
-        (void)id; (void)key;
+        (void)id; (void)key; (void)value;
 #endif
         return E_NOTIMPL;
     }
@@ -179,7 +185,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     #ifdef FILEBATCH_EXPLORER
     trace(L"before-ShowWindow", 0, 0);
     #endif
+    #ifdef FILEBATCH_EXPLORER
+    // Runtime-only label override: isolates resource lookup from layout parsing.
+    for (UINT32 id = 30000; id <= 30004; ++id) {
+        HRESULT result = framework->InvalidateUICommand(id, UI_INVALIDATIONS_PROPERTY, &UI_PKEY_Label);
+        trace(L"invalidate-label", id, static_cast<unsigned>(result));
+    }
+    HRESULT flushed = framework->FlushPendingInvalidations();
+    trace(L"flush-labels", 0, static_cast<unsigned>(flushed));
+    ShowWindow(window, SW_MAXIMIZE); UpdateWindow(window);
+#else
     ShowWindow(window, show); UpdateWindow(window);
+#endif
 #ifdef FILEBATCH_EXPLORER
     trace(L"after-ShowWindow", 0, 0);
 #endif
