@@ -190,6 +190,33 @@ static bool LaunchSelected(HWND hwnd, UINT32 id) {
     return true;
 }
 
+
+struct FbImage;
+struct FbImageFactory : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE CreateImage(HBITMAP, INT32, FbImage**) = 0;
+};
+static constexpr GUID fbImageFactoryCLSID={0x0f7434b6,0x59b6,0x4250,{0x99,0x9e,0xd1,0x68,0xd6,0xae,0x42,0x93}};
+static constexpr GUID fbImageFactoryIID={0x18aba7f3,0x4c1c,0x4ba2,{0xbf,0x6c,0xf5,0xc3,0x32,0x6f,0xa8,0x16}};
+static constexpr GUID fbLargeImageFormat={7,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
+static constexpr GUID fbSmallImageFormat={9,0x7363,0x696e,{0x84,0x41,0x79,0x8a,0xcf,0x5a,0xeb,0xb7}};
+
+static HRESULT IconProperty(UINT32 id,bool large,PROPVARIANT* out){
+    wchar_t path[MAX_PATH]{};
+    swprintf(path,MAX_PATH,L"%lsicons\\%u-%u.bmp",root,id,large?32:16);
+    HBITMAP bitmap=static_cast<HBITMAP>(LoadImageW(nullptr,path,IMAGE_BITMAP,0,0,LR_LOADFROMFILE|LR_CREATEDIBSECTION));
+    if(!bitmap)return E_NOTIMPL;
+    FbImageFactory* factory=nullptr;
+    HRESULT hr=CoCreateInstance(fbImageFactoryCLSID,nullptr,CLSCTX_INPROC_SERVER,fbImageFactoryIID,reinterpret_cast<void**>(&factory));
+    if(FAILED(hr)||!factory){DeleteObject(bitmap);return FAILED(hr)?hr:E_FAIL;}
+    FbImage* image=nullptr;
+    hr=factory->CreateImage(bitmap,1,&image); // UI_OWNERSHIP_COPY
+    factory->Release();
+    DeleteObject(bitmap);
+    if(FAILED(hr)||!image)return FAILED(hr)?hr:E_FAIL;
+    *out={};out->vt=VT_UNKNOWN;out->punkVal=reinterpret_cast<IUnknown*>(image);
+    return S_OK;
+}
+
 class Handler final: public IUICommandHandler {
     std::atomic<ULONG> refs{1};
     HWND hwnd;
@@ -213,6 +240,10 @@ public:
         if(!custom(id)||!out)return E_NOTIMPL;
         if(IsEqualGUID(key.fmtid,fbLabelFormat) && key.pid==VT_LPWSTR)return fbString(labels[id-30000],out);
         if(IsEqualGUID(key.fmtid,fbEnabledFormat) && key.pid==VT_BOOL)return fbEnabled(out);
+        if(id>=30002 && key.pid==VT_UNKNOWN){
+            if(IsEqualGUID(key.fmtid,fbLargeImageFormat))return IconProperty(id,true,out);
+            if(IsEqualGUID(key.fmtid,fbSmallImageFormat))return IconProperty(id,false,out);
+        }
         return E_NOTIMPL;
     }
 };
@@ -275,6 +306,14 @@ public:
             Wh_Log(L"FileBatch loading VM candidate");
             auto hr=inner->LoadUI(resources,L"EXPLORER_RIBBON");
             Wh_Log(L"FileBatch candidate LoadUI HRESULT=0x%08lx",(unsigned long)hr);
+            if(SUCCEEDED(hr)){
+                for(UINT32 id=30002;id<=30004;++id){
+                    const PROPERTYKEY large={fbLargeImageFormat,VT_UNKNOWN}, small={fbSmallImageFormat,VT_UNKNOWN};
+                    inner->InvalidateUICommand(id,4,&large);
+                    inner->InvalidateUICommand(id,4,&small);
+                }
+                inner->FlushPendingInvalidations();
+            }
             // Do not retry a partially initialized framework in place.
             return hr;
         }
