@@ -1,8 +1,8 @@
 // ==WindhawkMod==
 // @id              filebatch-ribbon-probe
 // @name            FileBatch Ribbon Probe
-// @description     Observe native Explorer ribbon resource lookup; no substitution.
-// @version         0.0.2
+// @description     Test hash-gated, byte-identical ribbon buffer substitution.
+// @version         0.0.3
 // @compilerOptions -lbcrypt
 // @author          rteklabs
 // @include         explorer.exe
@@ -30,6 +30,8 @@ static LockFn originalLock;
 static SRWLOCK stateLock = SRWLOCK_INIT;
 struct Entry { HMODULE module; HRSRC resource; HGLOBAL loaded; DWORD size; };
 static Entry entries[16]{};
+// Keep the returned resource buffer valid until process exit, including mod unload.
+static void* identicalCopy = nullptr;
 
 static void Remember(HMODULE module, HRSRC resource, DWORD size) {
     if (!resource || size != 39972) return;
@@ -40,8 +42,9 @@ static void Remember(HMODULE module, HRSRC resource, DWORD size) {
     }
     ReleaseSRWLockExclusive(&stateLock);
 }
-static void HashRibbon(const void* bytes, DWORD size) {
-    if (!bytes || size != 39972) return;
+static bool HashRibbon(const void* bytes, DWORD size) {
+    if (!bytes || size != 39972) return false;
+    bool match = false;
     BCRYPT_ALG_HANDLE alg = nullptr;
     BCRYPT_HASH_HANDLE hash = nullptr;
     BYTE digest[32]{};
@@ -56,11 +59,12 @@ static void HashRibbon(const void* bytes, DWORD size) {
             hex[i*2] = alphabet[digest[i] >> 4];
             hex[i*2+1] = alphabet[digest[i] & 15];
         }
-        Wh_Log(L"FileBatch: LockResource size=%lu SHA256=%ls match=%d", size, hex,
-            wcscmp(hex, L"00074509b646a96372b0d58a51b98d237e2702d4b83f3db22b1ea9e27e81fca0") == 0);
+        match = wcscmp(hex, L"00074509b646a96372b0d58a51b98d237e2702d4b83f3db22b1ea9e27e81fca0") == 0;
+        Wh_Log(L"FileBatch: LockResource size=%lu SHA256=%ls match=%d", size, hex, match);
     } else Wh_Log(L"FileBatch: SHA256 failed status=0x%08lx", static_cast<unsigned long>(status));
     if (hash) BCryptDestroyHash(hash);
     if (alg) BCryptCloseAlgorithmProvider(alg, 0);
+    return match;
 }
 static HGLOBAL WINAPI LoadHook(HMODULE module, HRSRC resource) {
     HGLOBAL result = originalLoad(module, resource);
@@ -86,7 +90,24 @@ static LPVOID WINAPI LockHook(HGLOBAL resource) {
         if (resource && e.loaded == resource) { size = e.size; break; }
     }
     ReleaseSRWLockShared(&stateLock);
-    if (size && result) HashRibbon(result, size);
+    if (size && result && HashRibbon(result, size)) {
+        AcquireSRWLockExclusive(&stateLock);
+        if (!identicalCopy) {
+            void* buffer = VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+            if (buffer) {
+                memcpy(buffer, result, size);
+                DWORD oldProtection = 0;
+                if (VirtualProtect(buffer, size, PAGE_READONLY, &oldProtection)) identicalCopy = buffer;
+                else VirtualFree(buffer, 0, MEM_RELEASE);
+            }
+        }
+        void* copy = identicalCopy;
+        ReleaseSRWLockExclusive(&stateLock);
+        if (copy) {
+            result = copy;
+            Wh_Log(L"FileBatch: identical-copy substitution=1 size=%lu", size);
+        } else Wh_Log(L"FileBatch: identical-copy substitution=0; original returned");
+    }
     SetLastError(saved);
     return result;
 }
@@ -95,7 +116,8 @@ static void Report(HMODULE module, HRSRC resource) {
     wchar_t path[MAX_PATH]{};
     GetModuleFileNameW(module, path, MAX_PATH);
     DWORD size = resource ? SizeofResource(module, resource) : 0;
-    Remember(module, resource, size);
+    const wchar_t* base = wcsrchr(path, L'\\');
+    if (base && _wcsicmp(base + 1, L"explorerframe.dll") == 0) Remember(module, resource, size);
     Wh_Log(L"FileBatch: EXPLORER_RIBBON module=%ls size=%lu found=%d", path, size, resource != nullptr);
     SetLastError(saved);
 }
@@ -110,7 +132,7 @@ static HRSRC WINAPI FindExHook(HMODULE module, LPCWSTR type, LPCWSTR name, WORD 
     return result;
 }
 BOOL Wh_ModInit() {
-    Wh_Log(L"FileBatch probe v0.0.2 init: observation only");
+    Wh_Log(L"FileBatch probe v0.0.3 init: identical-copy test");
     HMODULE kernel = GetModuleHandleW(L"kernelbase.dll");
     if (!kernel) return FALSE;
     auto find = GetProcAddress(kernel, "FindResourceW");
@@ -125,5 +147,5 @@ BOOL Wh_ModInit() {
     return TRUE;
 }
 void Wh_ModUninit() {
-    Wh_Log(L"FileBatch probe unloaded");
+    Wh_Log(L"FileBatch probe unloaded; any returned copy retained until Explorer exits");
 }
