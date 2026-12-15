@@ -12,3 +12,8 @@
 - Fixed preview removal indexing when non-image files are skipped.
 - Added Unicode/multi-selection adapter tests and manual toolbar configuration instructions.
 - Windows host integration is not yet runtime-tested; no standalone shell extension or persistent undo shipped.
+
+## Ribbon Lab — 2026-12-15 (experimental, application remains 0.2.0)
+- User verified all three Classic Explorer toolbar commands and standalone native ribbon callbacks on Windows.
+- Research consolidated into main. Six compiled samples and Explorer resource passed reference and tab/group hierarchy checks (272 commands, 340 references, 40 group lists, 65 group references).
+- Partial roundtrip.py passed exact byte comparison on all seven uploaded binaries in the analysis environment. Opaque sections and group payloads retained; relocation and native Explorer integration remain unimplemented.
