@@ -1,0 +1,23 @@
+﻿<Application xmlns="http://schemas.microsoft.com/windows/2009/Ribbon">
+  <Application.Commands>
+    <Command Name="cmdFileBatchTab" Id="30000" LabelTitle="FileBatch Tools" />
+    <Command Name="cmdBatchGroup" Id="30001" LabelTitle="Batch Tools" />
+    <Command Name="cmdRename" Id="30002" LabelTitle="Batch Rename" />
+    <Command Name="cmdConvert" Id="30003" LabelTitle="Convert Image" />
+    <Command Name="cmdJpeg" Id="30004" LabelTitle="Quick JPEG" />
+  </Application.Commands>
+  <Application.Views>
+    <Ribbon>
+      <Ribbon.Tabs>
+        <Tab CommandName="cmdFileBatchTab">
+          <Group CommandName="cmdBatchGroup" SizeDefinition="ThreeButtons">
+            <Button CommandName="cmdRename" />
+            <Button CommandName="cmdConvert" />
+            <Button CommandName="cmdJpeg" />
+          </Group>
+        </Tab>
+      </Ribbon.Tabs>
+    </Ribbon>
+  </Application.Views>
+</Application>
+

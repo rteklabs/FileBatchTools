@@ -1,0 +1,2124 @@
+{
+  "base": {
+    "size": 1614,
+    "sha256": "daed30f362bae2be0e1f0b263958d455fb85dba770f2fadcc9a91133e463eae1",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      61000
+    ],
+    "command_end": 114,
+    "next_header": "10 63 01 00 00 0d 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 355
+  },
+  "label": {
+    "size": 1614,
+    "sha256": "daed30f362bae2be0e1f0b263958d455fb85dba770f2fadcc9a91133e463eae1",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      61000
+    ],
+    "command_end": 114,
+    "next_header": "10 63 01 00 00 0d 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 355,
+    "tail_change_count": 0,
+    "tail_changes": []
+  },
+  "order": {
+    "size": 1614,
+    "sha256": "3a5736f2fcd6649205600fe675a990620eceb775240c0a97f782c4d230ec7e01",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      61000
+    ],
+    "command_end": 114,
+    "next_header": "10 63 01 00 00 0d 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 355,
+    "tail_change_count": 6,
+    "tail_changes": [
+      {
+        "op": "insert",
+        "base": [
+          221,
+          221
+        ],
+        "variant": [
+          221,
+          249
+        ],
+        "before": "",
+        "after": "04 00 00 00 00 0f 00 10 12 00 63 00 6d 00 64 00 52 00 65 00 6e 00 61 00 6d 00 65 00"
+      },
+      {
+        "op": "delete",
+        "base": [
+          250,
+          278
+        ],
+        "variant": [
+          278,
+          278
+        ],
+        "before": "00 04 00 00 00 00 0f 00 10 12 00 63 00 6d 00 64 00 52 00 65 00 6e 00 61 00 6d 00 65",
+        "after": ""
+      },
+      {
+        "op": "replace",
+        "base": [
+          1112,
+          1113
+        ],
+        "variant": [
+          1112,
+          1113
+        ],
+        "before": "04",
+        "after": "05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1138,
+          1139
+        ],
+        "variant": [
+          1138,
+          1139
+        ],
+        "before": "05",
+        "after": "04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1216,
+          1217
+        ],
+        "variant": [
+          1216,
+          1217
+        ],
+        "before": "b1",
+        "after": "cb"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1226,
+          1227
+        ],
+        "variant": [
+          1226,
+          1227
+        ],
+        "before": "cb",
+        "after": "b1"
+      }
+    ]
+  },
+  "ids": {
+    "size": 1619,
+    "sha256": "59e7881ee9f2f748d06a7b3c518a6da9ca333821ec2aabd0996d42e3067668da",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      30000,
+      30001,
+      30002,
+      30003,
+      30004,
+      61000
+    ],
+    "command_end": 114,
+    "next_header": "10 63 01 00 00 0d 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 355,
+    "tail_change_count": 60,
+    "tail_changes": [
+      {
+        "op": "replace",
+        "base": [
+          197,
+          199
+        ],
+        "variant": [
+          197,
+          199
+        ],
+        "before": "06 00",
+        "after": "34 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          221,
+          223
+        ],
+        "variant": [
+          221,
+          223
+        ],
+        "before": "05 00",
+        "after": "33 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          251,
+          253
+        ],
+        "variant": [
+          251,
+          253
+        ],
+        "before": "04 00",
+        "after": "32 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          279,
+          281
+        ],
+        "variant": [
+          279,
+          281
+        ],
+        "before": "03 00",
+        "after": "31 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          315,
+          317
+        ],
+        "variant": [
+          315,
+          317
+        ],
+        "before": "02 00",
+        "after": "30 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          358,
+          359
+        ],
+        "variant": [
+          358,
+          359
+        ],
+        "before": "14",
+        "after": "19"
+      },
+      {
+        "op": "replace",
+        "base": [
+          367,
+          368
+        ],
+        "variant": [
+          367,
+          368
+        ],
+        "before": "9e",
+        "after": "9f"
+      },
+      {
+        "op": "replace",
+        "base": [
+          385,
+          386
+        ],
+        "variant": [
+          385,
+          386
+        ],
+        "before": "12",
+        "after": "13"
+      },
+      {
+        "op": "replace",
+        "base": [
+          391,
+          393
+        ],
+        "variant": [
+          391,
+          394
+        ],
+        "before": "04 02",
+        "after": "03 30 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          394,
+          395
+        ],
+        "variant": [
+          395,
+          396
+        ],
+        "before": "7e",
+        "after": "7f"
+      },
+      {
+        "op": "delete",
+        "base": [
+          433,
+          434
+        ],
+        "variant": [
+          434,
+          434
+        ],
+        "before": "ff",
+        "after": ""
+      },
+      {
+        "op": "delete",
+        "base": [
+          435,
+          439
+        ],
+        "variant": [
+          435,
+          435
+        ],
+        "before": "00 00 3e 06",
+        "after": ""
+      },
+      {
+        "op": "replace",
+        "base": [
+          443,
+          444
+        ],
+        "variant": [
+          439,
+          445
+        ],
+        "before": "0d",
+        "after": "0b 05 00 00 3e 12"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1032,
+          1033
+        ],
+        "variant": [
+          1033,
+          1034
+        ],
+        "before": "9a",
+        "after": "9e"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1036,
+          1037
+        ],
+        "variant": [
+          1037,
+          1038
+        ],
+        "before": "81",
+        "after": "85"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1048,
+          1049
+        ],
+        "variant": [
+          1049,
+          1050
+        ],
+        "before": "7a",
+        "after": "7e"
+      },
+      {
+        "op": "delete",
+        "base": [
+          1054,
+          1055
+        ],
+        "variant": [
+          1055,
+          1055
+        ],
+        "before": "04",
+        "after": ""
+      },
+      {
+        "op": "insert",
+        "base": [
+          1056,
+          1056
+        ],
+        "variant": [
+          1056,
+          1058
+        ],
+        "before": "",
+        "after": "31 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1066,
+          1067
+        ],
+        "variant": [
+          1068,
+          1069
+        ],
+        "before": "68",
+        "after": "6b"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1092,
+          1093
+        ],
+        "variant": [
+          1094,
+          1095
+        ],
+        "before": "1a",
+        "after": "1b"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1111,
+          1113
+        ],
+        "variant": [
+          1113,
+          1116
+        ],
+        "before": "04 04",
+        "after": "03 32 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1118,
+          1119
+        ],
+        "variant": [
+          1121,
+          1122
+        ],
+        "before": "1a",
+        "after": "1b"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1137,
+          1139
+        ],
+        "variant": [
+          1140,
+          1143
+        ],
+        "before": "04 05",
+        "after": "03 33 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1144,
+          1145
+        ],
+        "variant": [
+          1148,
+          1149
+        ],
+        "before": "1a",
+        "after": "1b"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1163,
+          1165
+        ],
+        "variant": [
+          1167,
+          1170
+        ],
+        "before": "04 06",
+        "after": "03 34 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1190,
+          1192
+        ],
+        "variant": [
+          1195,
+          1197
+        ],
+        "before": "02 00",
+        "after": "30 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1200,
+          1201
+        ],
+        "variant": [
+          1205,
+          1207
+        ],
+        "before": "03",
+        "after": "31 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1205,
+          1207
+        ],
+        "variant": [
+          1211,
+          1212
+        ],
+        "before": "00 85",
+        "after": "86"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1210,
+          1211
+        ],
+        "variant": [
+          1215,
+          1217
+        ],
+        "before": "04",
+        "after": "32 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1215,
+          1217
+        ],
+        "variant": [
+          1221,
+          1222
+        ],
+        "before": "00 b1",
+        "after": "b3"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1220,
+          1221
+        ],
+        "variant": [
+          1225,
+          1227
+        ],
+        "before": "05",
+        "after": "33 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1225,
+          1227
+        ],
+        "variant": [
+          1231,
+          1232
+        ],
+        "before": "00 cb",
+        "after": "ce"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1230,
+          1231
+        ],
+        "variant": [
+          1235,
+          1237
+        ],
+        "before": "06",
+        "after": "34 75"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1235,
+          1237
+        ],
+        "variant": [
+          1241,
+          1242
+        ],
+        "before": "00 e5",
+        "after": "e9"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1246,
+          1247
+        ],
+        "variant": [
+          1251,
+          1252
+        ],
+        "before": "05",
+        "after": "06"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1256,
+          1257
+        ],
+        "variant": [
+          1261,
+          1262
+        ],
+        "before": "31",
+        "after": "32"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1266,
+          1267
+        ],
+        "variant": [
+          1271,
+          1272
+        ],
+        "before": "3b",
+        "after": "3c"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1276,
+          1277
+        ],
+        "variant": [
+          1281,
+          1282
+        ],
+        "before": "26",
+        "after": "27"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1286,
+          1287
+        ],
+        "variant": [
+          1291,
+          1292
+        ],
+        "before": "46",
+        "after": "47"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1296,
+          1297
+        ],
+        "variant": [
+          1301,
+          1302
+        ],
+        "before": "6b",
+        "after": "6c"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1306,
+          1307
+        ],
+        "variant": [
+          1311,
+          1312
+        ],
+        "before": "85",
+        "after": "86"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1316,
+          1317
+        ],
+        "variant": [
+          1321,
+          1322
+        ],
+        "before": "9a",
+        "after": "9b"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1326,
+          1327
+        ],
+        "variant": [
+          1331,
+          1332
+        ],
+        "before": "af",
+        "after": "b0"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1336,
+          1337
+        ],
+        "variant": [
+          1341,
+          1342
+        ],
+        "before": "c4",
+        "after": "c5"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1346,
+          1347
+        ],
+        "variant": [
+          1351,
+          1352
+        ],
+        "before": "d9",
+        "after": "da"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1356,
+          1357
+        ],
+        "variant": [
+          1361,
+          1362
+        ],
+        "before": "ee",
+        "after": "ef"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1366,
+          1367
+        ],
+        "variant": [
+          1371,
+          1372
+        ],
+        "before": "03",
+        "after": "04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1376,
+          1377
+        ],
+        "variant": [
+          1381,
+          1382
+        ],
+        "before": "18",
+        "after": "19"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1386,
+          1387
+        ],
+        "variant": [
+          1391,
+          1392
+        ],
+        "before": "2d",
+        "after": "2e"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1396,
+          1397
+        ],
+        "variant": [
+          1401,
+          1402
+        ],
+        "before": "42",
+        "after": "43"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1406,
+          1407
+        ],
+        "variant": [
+          1411,
+          1412
+        ],
+        "before": "57",
+        "after": "58"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1416,
+          1417
+        ],
+        "variant": [
+          1421,
+          1422
+        ],
+        "before": "6c",
+        "after": "6d"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1426,
+          1427
+        ],
+        "variant": [
+          1431,
+          1432
+        ],
+        "before": "81",
+        "after": "82"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1436,
+          1437
+        ],
+        "variant": [
+          1441,
+          1442
+        ],
+        "before": "96",
+        "after": "97"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1446,
+          1447
+        ],
+        "variant": [
+          1451,
+          1452
+        ],
+        "before": "ab",
+        "after": "ac"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1456,
+          1457
+        ],
+        "variant": [
+          1461,
+          1462
+        ],
+        "before": "c0",
+        "after": "c1"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1466,
+          1467
+        ],
+        "variant": [
+          1471,
+          1472
+        ],
+        "before": "d5",
+        "after": "d6"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1476,
+          1477
+        ],
+        "variant": [
+          1481,
+          1482
+        ],
+        "before": "ea",
+        "after": "eb"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1486,
+          1488
+        ],
+        "variant": [
+          1491,
+          1493
+        ],
+        "before": "ff 03",
+        "after": "00 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1496,
+          1497
+        ],
+        "variant": [
+          1501,
+          1502
+        ],
+        "before": "62",
+        "after": "63"
+      }
+    ]
+  },
+  "group": {
+    "size": 1781,
+    "sha256": "54713d54836611e87b6c69929efd5e030ecec65dd2981e23b0112d82a60e0f3f",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      61000
+    ],
+    "command_end": 134,
+    "next_header": "10 a1 01 00 00 0f 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 417,
+    "tail_change_count": 43,
+    "tail_changes": [
+      {
+        "op": "replace",
+        "base": [
+          1,
+          2
+        ],
+        "variant": [
+          1,
+          2
+        ],
+        "before": "63",
+        "after": "a1"
+      },
+      {
+        "op": "replace",
+        "base": [
+          5,
+          6
+        ],
+        "variant": [
+          5,
+          6
+        ],
+        "before": "0d",
+        "after": "0f"
+      },
+      {
+        "op": "insert",
+        "base": [
+          197,
+          197
+        ],
+        "variant": [
+          197,
+          259
+        ],
+        "before": "",
+        "after": "08 00 00 00 00 0f 00 10 10 00 63 00 6d 00 64 00 45 00 78 00 74 00 72 00 61 00 07 00 00 00 00 07"
+      },
+      {
+        "op": "replace",
+        "base": [
+          358,
+          359
+        ],
+        "variant": [
+          420,
+          421
+        ],
+        "before": "14",
+        "after": "a7"
+      },
+      {
+        "op": "replace",
+        "base": [
+          394,
+          395
+        ],
+        "variant": [
+          456,
+          457
+        ],
+        "before": "7e",
+        "after": "d0"
+      },
+      {
+        "op": "replace",
+        "base": [
+          433,
+          439
+        ],
+        "variant": [
+          495,
+          496
+        ],
+        "before": "ff 04 00 00 3e 06",
+        "after": "92"
+      },
+      {
+        "op": "replace",
+        "base": [
+          443,
+          444
+        ],
+        "variant": [
+          500,
+          506
+        ],
+        "before": "0d",
+        "after": "99 05 00 00 3e a0"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1032,
+          1033
+        ],
+        "variant": [
+          1094,
+          1095
+        ],
+        "before": "9a",
+        "after": "db"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1036,
+          1037
+        ],
+        "variant": [
+          1098,
+          1099
+        ],
+        "before": "81",
+        "after": "c2"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1041,
+          1042
+        ],
+        "variant": [
+          1103,
+          1104
+        ],
+        "before": "01",
+        "after": "02"
+      },
+      {
+        "op": "insert",
+        "base": [
+          1165,
+          1165
+        ],
+        "variant": [
+          1227,
+          1292
+        ],
+        "before": "",
+        "after": "16 00 07 00 10 41 00 02 01 01 00 04 07 18 01 3e 01 00 16 00 26 00 10 2f 00 03 01 01 41 04 09 01"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1186,
+          1187
+        ],
+        "variant": [
+          1313,
+          1314
+        ],
+        "before": "3a",
+        "after": "4e"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1196,
+          1198
+        ],
+        "variant": [
+          1323,
+          1325
+        ],
+        "before": "ee 01",
+        "after": "40 02"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1206,
+          1207
+        ],
+        "variant": [
+          1333,
+          1334
+        ],
+        "before": "85",
+        "after": "d7"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1216,
+          1218
+        ],
+        "variant": [
+          1343,
+          1345
+        ],
+        "before": "b1 04",
+        "after": "03 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1226,
+          1228
+        ],
+        "variant": [
+          1353,
+          1355
+        ],
+        "before": "cb 04",
+        "after": "1d 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1236,
+          1238
+        ],
+        "variant": [
+          1363,
+          1385
+        ],
+        "before": "e5 04",
+        "after": "37 05 00 00 07 00 00 00 00 00 51 05 00 00 08 00 00 00 00 00 7d 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1246,
+          1247
+        ],
+        "variant": [
+          1393,
+          1394
+        ],
+        "before": "05",
+        "after": "57"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1256,
+          1257
+        ],
+        "variant": [
+          1403,
+          1404
+        ],
+        "before": "31",
+        "after": "83"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1266,
+          1267
+        ],
+        "variant": [
+          1413,
+          1414
+        ],
+        "before": "3b",
+        "after": "8d"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1276,
+          1277
+        ],
+        "variant": [
+          1423,
+          1424
+        ],
+        "before": "26",
+        "after": "78"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1286,
+          1287
+        ],
+        "variant": [
+          1433,
+          1434
+        ],
+        "before": "46",
+        "after": "98"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1296,
+          1297
+        ],
+        "variant": [
+          1443,
+          1444
+        ],
+        "before": "6b",
+        "after": "bd"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1306,
+          1307
+        ],
+        "variant": [
+          1453,
+          1454
+        ],
+        "before": "85",
+        "after": "d7"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1316,
+          1317
+        ],
+        "variant": [
+          1463,
+          1464
+        ],
+        "before": "9a",
+        "after": "ec"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1326,
+          1328
+        ],
+        "variant": [
+          1473,
+          1475
+        ],
+        "before": "af 02",
+        "after": "01 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1336,
+          1338
+        ],
+        "variant": [
+          1483,
+          1485
+        ],
+        "before": "c4 02",
+        "after": "16 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1346,
+          1348
+        ],
+        "variant": [
+          1493,
+          1495
+        ],
+        "before": "d9 02",
+        "after": "2b 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1356,
+          1358
+        ],
+        "variant": [
+          1503,
+          1505
+        ],
+        "before": "ee 02",
+        "after": "40 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1366,
+          1367
+        ],
+        "variant": [
+          1513,
+          1514
+        ],
+        "before": "03",
+        "after": "55"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1376,
+          1377
+        ],
+        "variant": [
+          1523,
+          1524
+        ],
+        "before": "18",
+        "after": "6a"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1386,
+          1387
+        ],
+        "variant": [
+          1533,
+          1534
+        ],
+        "before": "2d",
+        "after": "7f"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1396,
+          1397
+        ],
+        "variant": [
+          1543,
+          1544
+        ],
+        "before": "42",
+        "after": "94"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1406,
+          1407
+        ],
+        "variant": [
+          1553,
+          1554
+        ],
+        "before": "57",
+        "after": "a9"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1416,
+          1417
+        ],
+        "variant": [
+          1563,
+          1564
+        ],
+        "before": "6c",
+        "after": "be"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1426,
+          1427
+        ],
+        "variant": [
+          1573,
+          1574
+        ],
+        "before": "81",
+        "after": "d3"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1436,
+          1437
+        ],
+        "variant": [
+          1583,
+          1584
+        ],
+        "before": "96",
+        "after": "e8"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1446,
+          1447
+        ],
+        "variant": [
+          1593,
+          1594
+        ],
+        "before": "ab",
+        "after": "fd"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1456,
+          1458
+        ],
+        "variant": [
+          1603,
+          1605
+        ],
+        "before": "c0 03",
+        "after": "12 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1466,
+          1468
+        ],
+        "variant": [
+          1613,
+          1615
+        ],
+        "before": "d5 03",
+        "after": "27 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1476,
+          1478
+        ],
+        "variant": [
+          1623,
+          1625
+        ],
+        "before": "ea 03",
+        "after": "3c 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1486,
+          1488
+        ],
+        "variant": [
+          1633,
+          1635
+        ],
+        "before": "ff 03",
+        "after": "51 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1496,
+          1497
+        ],
+        "variant": [
+          1643,
+          1644
+        ],
+        "before": "62",
+        "after": "b4"
+      }
+    ]
+  },
+  "tab": {
+    "size": 1858,
+    "sha256": "9d309ca91cdf574a9c74b7d10490ddc0a108731ab830b41bf358a88af41fa77c",
+    "strings": [
+      "Small",
+      "StandardItems"
+    ],
+    "ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      61000
+    ],
+    "command_end": 144,
+    "next_header": "10 c1 01 00 00 10 00 00 00 98 fe 00 00 00 06 00 10 0a 00 36 00 35 00 31",
+    "candidate_section_size": 449,
+    "tail_change_count": 44,
+    "tail_changes": [
+      {
+        "op": "replace",
+        "base": [
+          1,
+          2
+        ],
+        "variant": [
+          1,
+          2
+        ],
+        "before": "63",
+        "after": "c1"
+      },
+      {
+        "op": "replace",
+        "base": [
+          5,
+          6
+        ],
+        "variant": [
+          5,
+          6
+        ],
+        "before": "0d",
+        "after": "10"
+      },
+      {
+        "op": "insert",
+        "base": [
+          197,
+          197
+        ],
+        "variant": [
+          197,
+          291
+        ],
+        "before": "",
+        "after": "09 00 00 00 00 0f 00 10 10 00 63 00 6d 00 64 00 45 00 78 00 74 00 72 00 61 00 08 00 00 00 00 07"
+      },
+      {
+        "op": "replace",
+        "base": [
+          358,
+          359
+        ],
+        "variant": [
+          452,
+          453
+        ],
+        "before": "14",
+        "after": "ea"
+      },
+      {
+        "op": "replace",
+        "base": [
+          367,
+          368
+        ],
+        "variant": [
+          461,
+          462
+        ],
+        "before": "9e",
+        "after": "b0"
+      },
+      {
+        "op": "replace",
+        "base": [
+          378,
+          379
+        ],
+        "variant": [
+          472,
+          473
+        ],
+        "before": "01",
+        "after": "02"
+      },
+      {
+        "op": "replace",
+        "base": [
+          394,
+          395
+        ],
+        "variant": [
+          488,
+          503
+        ],
+        "before": "7e",
+        "after": "0c 05 00 00 16 00 1a 00 10 12 00 02 01 01 00"
+      },
+      {
+        "op": "insert",
+        "base": [
+          396,
+          396
+        ],
+        "variant": [
+          504,
+          508
+        ],
+        "before": "",
+        "after": "07 3e 8d 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          433,
+          439
+        ],
+        "variant": [
+          545,
+          546
+        ],
+        "before": "ff 04 00 00 3e 06",
+        "after": "d5"
+      },
+      {
+        "op": "replace",
+        "base": [
+          443,
+          444
+        ],
+        "variant": [
+          550,
+          556
+        ],
+        "before": "0d",
+        "after": "dc 05 00 00 3e e3"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1032,
+          1033
+        ],
+        "variant": [
+          1144,
+          1145
+        ],
+        "before": "9a",
+        "after": "e2"
+      },
+      {
+        "op": "insert",
+        "base": [
+          1165,
+          1165
+        ],
+        "variant": [
+          1277,
+          1349
+        ],
+        "before": "",
+        "after": "48 00 18 01 3e 01 00 16 00 07 00 10 41 00 02 01 01 00 04 08 18 01 3e 01 00 16 00 26 00 10 2f 00"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1186,
+          1187
+        ],
+        "variant": [
+          1370,
+          1371
+        ],
+        "before": "3a",
+        "after": "58"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1196,
+          1198
+        ],
+        "variant": [
+          1380,
+          1382
+        ],
+        "before": "ee 01",
+        "after": "6a 02"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1206,
+          1208
+        ],
+        "variant": [
+          1390,
+          1392
+        ],
+        "before": "85 04",
+        "after": "13 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1216,
+          1218
+        ],
+        "variant": [
+          1400,
+          1402
+        ],
+        "before": "b1 04",
+        "after": "3f 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1226,
+          1228
+        ],
+        "variant": [
+          1410,
+          1412
+        ],
+        "before": "cb 04",
+        "after": "59 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1236,
+          1238
+        ],
+        "variant": [
+          1420,
+          1452
+        ],
+        "before": "e5 04",
+        "after": "73 05 00 00 07 00 00 00 00 00 7c 02 00 00 08 00 00 00 00 00 94 05 00 00 09 00 00 00 00 00 c0 05"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1246,
+          1247
+        ],
+        "variant": [
+          1460,
+          1461
+        ],
+        "before": "05",
+        "after": "93"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1256,
+          1257
+        ],
+        "variant": [
+          1470,
+          1471
+        ],
+        "before": "31",
+        "after": "bf"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1266,
+          1267
+        ],
+        "variant": [
+          1480,
+          1481
+        ],
+        "before": "3b",
+        "after": "c9"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1276,
+          1277
+        ],
+        "variant": [
+          1490,
+          1491
+        ],
+        "before": "26",
+        "after": "b4"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1286,
+          1287
+        ],
+        "variant": [
+          1500,
+          1501
+        ],
+        "before": "46",
+        "after": "d4"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1296,
+          1297
+        ],
+        "variant": [
+          1510,
+          1511
+        ],
+        "before": "6b",
+        "after": "f9"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1306,
+          1308
+        ],
+        "variant": [
+          1520,
+          1522
+        ],
+        "before": "85 02",
+        "after": "13 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1316,
+          1318
+        ],
+        "variant": [
+          1530,
+          1532
+        ],
+        "before": "9a 02",
+        "after": "28 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1326,
+          1328
+        ],
+        "variant": [
+          1540,
+          1542
+        ],
+        "before": "af 02",
+        "after": "3d 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1336,
+          1338
+        ],
+        "variant": [
+          1550,
+          1552
+        ],
+        "before": "c4 02",
+        "after": "52 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1346,
+          1348
+        ],
+        "variant": [
+          1560,
+          1562
+        ],
+        "before": "d9 02",
+        "after": "67 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1356,
+          1358
+        ],
+        "variant": [
+          1570,
+          1572
+        ],
+        "before": "ee 02",
+        "after": "7c 03"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1366,
+          1367
+        ],
+        "variant": [
+          1580,
+          1581
+        ],
+        "before": "03",
+        "after": "91"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1376,
+          1377
+        ],
+        "variant": [
+          1590,
+          1591
+        ],
+        "before": "18",
+        "after": "a6"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1386,
+          1387
+        ],
+        "variant": [
+          1600,
+          1601
+        ],
+        "before": "2d",
+        "after": "bb"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1396,
+          1397
+        ],
+        "variant": [
+          1610,
+          1611
+        ],
+        "before": "42",
+        "after": "d0"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1406,
+          1407
+        ],
+        "variant": [
+          1620,
+          1621
+        ],
+        "before": "57",
+        "after": "e5"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1416,
+          1417
+        ],
+        "variant": [
+          1630,
+          1631
+        ],
+        "before": "6c",
+        "after": "fa"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1426,
+          1428
+        ],
+        "variant": [
+          1640,
+          1642
+        ],
+        "before": "81 03",
+        "after": "0f 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1436,
+          1438
+        ],
+        "variant": [
+          1650,
+          1652
+        ],
+        "before": "96 03",
+        "after": "24 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1446,
+          1448
+        ],
+        "variant": [
+          1660,
+          1662
+        ],
+        "before": "ab 03",
+        "after": "39 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1456,
+          1458
+        ],
+        "variant": [
+          1670,
+          1672
+        ],
+        "before": "c0 03",
+        "after": "4e 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1466,
+          1468
+        ],
+        "variant": [
+          1680,
+          1682
+        ],
+        "before": "d5 03",
+        "after": "63 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1476,
+          1478
+        ],
+        "variant": [
+          1690,
+          1692
+        ],
+        "before": "ea 03",
+        "after": "78 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1486,
+          1488
+        ],
+        "variant": [
+          1700,
+          1702
+        ],
+        "before": "ff 03",
+        "after": "8d 04"
+      },
+      {
+        "op": "replace",
+        "base": [
+          1496,
+          1497
+        ],
+        "variant": [
+          1710,
+          1711
+        ],
+        "before": "62",
+        "after": "f0"
+      }
+    ]
+  }
+}

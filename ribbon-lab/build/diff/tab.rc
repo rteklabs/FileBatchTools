@@ -1,0 +1,53 @@
+// ******************************************************************************
+// * This is an automatically generated file containing the ribbon resource for *
+// * your application.                                                          *
+// ******************************************************************************
+
+#include ".\tab.h"
+
+STRINGTABLE 
+BEGIN
+    cmdFileBatchTab_LabelTitle_RESID L"FileBatch Tools" /* LabelTitle cmdFileBatchTab_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdBatchGroup_LabelTitle_RESID L"Batch Tools" /* LabelTitle cmdBatchGroup_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdRename_LabelTitle_RESID L"Batch Rename" /* LabelTitle cmdRename_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdConvert_LabelTitle_RESID L"Convert Image" /* LabelTitle cmdConvert_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdJpeg_LabelTitle_RESID L"Quick JPEG" /* LabelTitle cmdJpeg_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdExtraTab_LabelTitle_RESID L"Extra Tab" /* LabelTitle cmdExtraTab_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdExtraGroup_LabelTitle_RESID L"Extra Group" /* LabelTitle cmdExtraGroup_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    cmdExtra_LabelTitle_RESID L"Extra" /* LabelTitle cmdExtra_LabelTitle_RESID: (null) */
+END
+
+STRINGTABLE 
+BEGIN
+    InternalCmd2_LabelTitle_RESID L"Label:InternalCmd2" /* LabelTitle InternalCmd2_LabelTitle_RESID: (null) */
+END
+
+DIFF_TAB_RIBBON    UIFILE    "tab.bml"
