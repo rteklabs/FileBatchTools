@@ -3,7 +3,11 @@
 #include <windows.h>
 #include <uiribbon.h>
 #include <new>
-#ifdef FILEBATCH_INSERTED
+#if defined(FILEBATCH_EXPLORER)
+#define cmdRename 30002
+#define cmdConvert 30003
+#define cmdJpeg 30004
+#elif defined(FILEBATCH_INSERTED)
 #include "tab.h"
 #else
 #include "Sample.h"
@@ -108,7 +112,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     if (SUCCEEDED(hr)) {
         hr = framework->Initialize(window, app);
         initialized = SUCCEEDED(hr);
-        #ifdef FILEBATCH_INSERTED
+        #if defined(FILEBATCH_EXPLORER)
+        if (initialized) hr = framework->LoadUI(instance, L"EXPLORER_RIBBON");
+#elif defined(FILEBATCH_INSERTED)
         if (initialized) hr = framework->LoadUI(instance, L"DIFF_tab_RIBBON");
 #else
         if (initialized) hr = framework->LoadUI(instance, L"FILEBATCH_RIBBON_RIBBON");
