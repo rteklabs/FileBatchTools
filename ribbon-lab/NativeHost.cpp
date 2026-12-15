@@ -74,6 +74,9 @@ public:
     HRESULT STDMETHODCALLTYPE OnDestroyUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler*) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE Execute(UINT32 id, UI_EXECUTIONVERB verb, const PROPERTYKEY*, const PROPVARIANT*, IUISimplePropertySet*) override {
         if (verb != UI_EXECUTIONVERB_EXECUTE) return S_OK;
+#ifdef FILEBATCH_EXPLORER
+        if (id >= 30000 && id <= 30004) trace(L"execute", id, static_cast<unsigned>(verb));
+#endif
         const wchar_t* label = nullptr;
         switch (id) {
             case cmdRename: label = L"Batch Rename command received"; break;
@@ -208,7 +211,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             trace(L"context-hide", id, static_cast<unsigned>(result));
         }
     }
+    #ifdef FILEBATCH_MODE0_TRIAL
+    HRESULT modes = framework->SetModes(UI_MAKEAPPMODE(0));
+#else
     HRESULT modes = framework->SetModes(customTabCreated ? 0x7fffffff : UI_MAKEAPPMODE(0));
+#endif
     trace(L"set-modes", 0, static_cast<unsigned>(modes));
     // Runtime-only label override: isolates resource lookup from layout parsing.
     for (UINT32 id = 30000; id <= 30004; ++id) {
@@ -217,7 +224,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     HRESULT flushed = framework->FlushPendingInvalidations();
     trace(L"flush-labels", 0, static_cast<unsigned>(flushed));
+#ifdef FILEBATCH_MODE0_TRIAL
+    SetWindowTextW(window, L"FileBatch Tools - MODE 0 TRIAL");
+#else
     SetWindowTextW(window, customTabCreated ? L"FileBatch Tools - CANDIDATE (all modes)" : L"FileBatch Tools - BASELINE (mode 0)");
+#endif
     ShowWindow(window, SW_MAXIMIZE); UpdateWindow(window);
 #else
     ShowWindow(window, show); UpdateWindow(window);
