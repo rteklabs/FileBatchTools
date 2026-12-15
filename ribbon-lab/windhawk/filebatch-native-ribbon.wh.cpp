@@ -137,7 +137,8 @@ static bool LaunchSelected(HWND hwnd, UINT32 id) {
                                 FolderItem* item=nullptr;
                                 if(SUCCEEDED(items->Item(itemIndex,&item))&&item){
                                     BSTR path=nullptr;
-                                    if(SUCCEEDED(item->get_Path(&path))&&path){
+                                    VARIANT_BOOL filesystem=VARIANT_FALSE;
+                                    if(SUCCEEDED(item->get_IsFileSystem(&filesystem))&&filesystem==VARIANT_TRUE&&SUCCEEDED(item->get_Path(&path))&&path){
                                         DWORD attr=GetFileAttributesW(path);
                                         if(attr!=INVALID_FILE_ATTRIBUTES&&!(attr&FILE_ATTRIBUTE_DIRECTORY)&&wcspbrk(path,L"\r\n")==nullptr)
                                             paths.emplace_back(path,SysStringLen(path));
@@ -232,7 +233,9 @@ public:
     HRESULT STDMETHODCALLTYPE Execute(UINT32 id,UI_EXECUTIONVERB verb,const PROPERTYKEY*,const PROPVARIANT*,IUISimplePropertySet*) override{
         if(custom(id)&&id>=30002&&verb==UI_EXECUTIONVERB_EXECUTE){
             Wh_Log(L"FileBatch execute %u",id);
-            if(!LaunchSelected(hwnd,id)) MessageBoxW(hwnd,L"Unable to launch FileBatch Tools. Check the Python and application paths.",L"FileBatch Tools",MB_OK|MB_ICONERROR);
+            bool launched=false;
+            try { launched=LaunchSelected(hwnd,id); } catch(...) { Wh_Log(L"FileBatch selection bridge exception"); }
+            if(!launched) MessageBoxW(hwnd,L"Unable to launch FileBatch Tools. Check the Python and application paths.",L"FileBatch Tools",MB_OK|MB_ICONERROR);
         }
         return S_OK;
     }
@@ -337,6 +340,7 @@ static HRESULT WINAPI CreateHook(REFCLSID cls,IUnknown* outer,DWORD ctx,REFIID i
     return hr;
 }
 BOOL Wh_ModInit(){
+    Wh_Log(L"FileBatch native v0.0.3 init");
     wchar_t path[MAX_PATH]{};
     swprintf(path,MAX_PATH,L"%lsvm-opt-in.txt",root);
     if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){Wh_Log(L"VM opt-in absent; inactive");return FALSE;}
