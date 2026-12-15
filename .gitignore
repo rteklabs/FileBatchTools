@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 FileBatch Output/
 .filebatch-*
+/ribbon-lab/build/
+FileBatchTools-*.zip
+
+/RibbonResearch.zip
+/tests/Explorer Settings.xml
