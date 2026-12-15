@@ -10,6 +10,7 @@
 
 #ifdef FILEBATCH_EXPLORER
 static std::vector<UINT32> contextGroups;
+static bool customTabCreated = false;
 static void trace(const wchar_t* event, UINT32 id, unsigned value) {
     wchar_t path[MAX_PATH]{};
     DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
@@ -62,6 +63,7 @@ public:
 #ifdef FILEBATCH_EXPLORER
         trace(L"create", id, static_cast<unsigned>(type));
         if (type == UI_COMMANDTYPE_CONTEXT) contextGroups.push_back(id);
+        if (id == 30000) customTabCreated = true;
 #else
         (void)id; (void)type;
 #endif
@@ -206,7 +208,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
             trace(L"context-hide", id, static_cast<unsigned>(result));
         }
     }
-    HRESULT modes = framework->SetModes(UI_MAKEAPPMODE(0));
+    HRESULT modes = framework->SetModes(customTabCreated ? 0x7fffffff : UI_MAKEAPPMODE(0));
     trace(L"set-modes", 0, static_cast<unsigned>(modes));
     // Runtime-only label override: isolates resource lookup from layout parsing.
     for (UINT32 id = 30000; id <= 30004; ++id) {
@@ -215,6 +217,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     HRESULT flushed = framework->FlushPendingInvalidations();
     trace(L"flush-labels", 0, static_cast<unsigned>(flushed));
+    SetWindowTextW(window, customTabCreated ? L"FileBatch Tools - CANDIDATE (all modes)" : L"FileBatch Tools - BASELINE (mode 0)");
     ShowWindow(window, SW_MAXIMIZE); UpdateWindow(window);
 #else
     ShowWindow(window, show); UpdateWindow(window);
