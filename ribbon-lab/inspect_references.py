@@ -15,7 +15,7 @@ def references(data):
     if not layout+7 <= table <= len(data)-4:
         raise ValueError("Invalid table pointer")
     size = struct.unpack_from("<I", data, table)[0]
-    if size % 10 or table+4+size != len(data):
+    if size < 4 or (size-4) % 10 or table+size != len(data):
         raise ValueError("Unexpected table extent")
     rows = list(struct.iter_unpack("<HII", data[table+4:]))
     if any(not layout <= offset < table for _,_,offset in rows):
