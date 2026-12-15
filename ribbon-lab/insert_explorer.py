@@ -11,7 +11,7 @@ EXPLORER = '00074509b646a96372b0d58a51b98d237e2702d4b83f3db22b1ea9e27e81fca0'
 DONOR = '59e7881ee9f2f748d06a7b3c518a6da9ca333821ec2aabd0996d42e3067668da'
 WIDTH = {1:4,2:4,3:6,4:6,5:6,6:6,7:4,8:4,9:4}
 LABELS = ['FileBatch Tools','Batch Tools','Batch Rename','Convert Image','Quick JPEG']
-NAMES = ['cmdFileBatchTab','cmdBatchGroup','cmdRename','cmdConvert','cmdJpeg']
+NAMES = ['cmdFBToolsTab','cmdFBToolsGroup','cmdFBToolsRename','cmdFBToolsConvert','cmdFBToolsJpeg']
 
 def require(ok, msg):
     if not ok: raise ValueError(msg)
@@ -48,6 +48,12 @@ def build(original,donor):
     # Resource IDs are placeholders, checked against parsed property values only.
     label_ids=next(list(range(i,i+5)) for i in range(58000,59000,5) if not set(range(i,i+5))&res)
     commands=b''.join(struct.pack('<IBBI',cid,1,1,rid) for cid,rid in zip(new_ids,label_ids))
+    # Explorer already owns cmdRename; reject duplicate symbol names, not just IDs.
+    existing_names=set(); q=end+9
+    for _ in range(u32(original,end+5)):
+        _,_,_,_,n=struct.unpack_from('<IBHBH',original,q)
+        existing_names.add(original[q+10:q+10+n].decode('utf-16le').casefold()); q+=10+n
+    require(not ({n.casefold() for n in NAMES}&existing_names),'Symbol name collision')
     symbols=b''
     for cid,typ,name in reversed(list(zip(new_ids,[26,7,15,15,15],NAMES))):
         s=name.encode('utf-16le'); symbols+=struct.pack('<IBHBH',cid,0,typ,16,len(s))+s
@@ -66,7 +72,10 @@ def build(original,donor):
     marker=0x5259; insert=0x52ee
     require(original[marker:marker+5]==b'\x18\x01\x02\x06\x00' and original[insert:insert+5]==b'\x18\x01\x03\x22\x00','Unexpected tab list')
     donor_list=donor[0x47f:0x504]; require(u16(donor_list,0)==len(donor_list),'Donor length')
-    tab=bytearray(bytes.fromhex('16001a00101300020101000330753e00000000'))
+    # Use the same application-mode property as Explorer's ordinary Home tab.
+    tab=bytearray(original[0x52a6:0x52be])
+    require(tab==bytes.fromhex('16001a001018000301013d04010101000301103e55640000'),'Unexpected Home tab template')
+    struct.pack_into('<H',tab,17,30000)
     growth=len(commands)+len(symbols); delta=growth+len(tab)
     new_list=table+delta; struct.pack_into('<I',tab,len(tab)-4,new_list)
     head=bytearray(original[:end]); struct.pack_into('<I',head,count_at,count+5); head.extend(commands)
@@ -89,7 +98,7 @@ def build(original,donor):
         require((cid,sec,moved(p)) in nr and result[moved(p):moved(p)+7]==original[p:p+7],'Existing node header changed')
     for p,v in pointers: require(u32(result,moved(p))==moved(v),'Pointer relocation mismatch')
     for cid,sec,p in nr: require(nl<=p<nt and result[p:p+2]==b'\x16\x00','Invalid reference target')
-    report=dict(original_size=len(original),candidate_size=len(result),commands=nc,references=len(nr),relocated_pointers=len(pointers),ordinary_tabs=7,sha256=hashlib.sha256(result).hexdigest(),labels=dict(zip(label_ids,LABELS)),runtime_validated=False)
+    report=dict(original_size=len(original),candidate_size=len(result),commands=nc,references=len(nr),relocated_pointers=len(pointers),ordinary_tabs=7,sha256=hashlib.sha256(result).hexdigest(),labels=dict(zip(label_ids,LABELS)),runtime_validated=False,revision=2,symbols=NAMES)
     return result,report
 
 def main():
