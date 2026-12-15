@@ -1,0 +1,123 @@
+#define UNICODE
+#define _UNICODE
+#include <windows.h>
+#include <uiribbon.h>
+#include <new>
+#include "Sample.h"
+
+static IUIFramework* framework = nullptr;
+static HWND window = nullptr;
+
+class RibbonApp final : public IUIApplication, public IUICommandHandler {
+    LONG refs = 1;
+public:
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** out) override {
+        if (!out) return E_POINTER;
+        *out = nullptr;
+        if (iid == IID_IUnknown || iid == __uuidof(IUIApplication))
+            *out = static_cast<IUIApplication*>(this);
+        else if (iid == __uuidof(IUICommandHandler))
+            *out = static_cast<IUICommandHandler*>(this);
+        else return E_NOINTERFACE;
+        AddRef(); return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return InterlockedIncrement(&refs); }
+    ULONG STDMETHODCALLTYPE Release() override {
+        ULONG n = InterlockedDecrement(&refs);
+        if (!n) delete this;
+        return n;
+    }
+    HRESULT STDMETHODCALLTYPE OnViewChanged(UINT32, UI_VIEWTYPE, IUnknown*, UI_VIEWVERB, INT32) override {
+        if (window) InvalidateRect(window, nullptr, TRUE);
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnCreateUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler** handler) override {
+        if (!handler) return E_POINTER;
+        *handler = static_cast<IUICommandHandler*>(this);
+        AddRef(); return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE OnDestroyUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE Execute(UINT32 id, UI_EXECUTIONVERB verb, const PROPERTYKEY*, const PROPVARIANT*, IUISimplePropertySet*) override {
+        if (verb != UI_EXECUTIONVERB_EXECUTE) return S_OK;
+        const wchar_t* label = nullptr;
+        switch (id) {
+            case cmdRename: label = L"Batch Rename command received"; break;
+            case cmdConvert: label = L"Convert Image command received"; break;
+            case cmdJpeg: label = L"Quick JPEG command received"; break;
+            default: return S_OK;
+        }
+        MessageBoxW(window, label, L"Ribbon Lab - command test only", MB_OK | MB_ICONINFORMATION);
+        return S_OK;
+    }
+    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32, REFPROPERTYKEY, const PROPVARIANT*, PROPVARIANT*) override {
+        return E_NOTIMPL;
+    }
+};
+static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    switch (msg) {
+        case WM_PAINT: {
+            PAINTSTRUCT ps{};
+            HDC dc = BeginPaint(hwnd, &ps);
+            RECT r{}; GetClientRect(hwnd, &r);
+            UINT32 height = 0;
+            if (framework) {
+                IUIRibbon* ribbon = nullptr;
+                if (SUCCEEDED(framework->GetView(0, __uuidof(IUIRibbon), reinterpret_cast<void**>(&ribbon)))) {
+                    ribbon->GetHeight(&height);
+                    ribbon->Release();
+                }
+            }
+            r.top = static_cast<LONG>(height) + 20;
+            DrawTextW(dc, L"Native Windows Ribbon prototype\nClick any FileBatch command to test its callback.\nNo files are changed. This is not File Explorer.", -1, &r, DT_CENTER | DT_WORDBREAK);
+            EndPaint(hwnd, &ps); return 0;
+        }
+        case WM_CLOSE:
+            if (framework) {
+                framework->Destroy();
+                framework->Release();
+                framework = nullptr;
+            }
+            DestroyWindow(hwnd); return 0;
+        case WM_DESTROY: PostQuitMessage(0); return 0;
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (FAILED(hr)) return 1;
+    WNDCLASSW cls{};
+    cls.lpfnWndProc = WindowProc; cls.hInstance = instance;
+    cls.lpszClassName = L"FileBatchNativeRibbonLab";
+    cls.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    cls.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+    if (!RegisterClassW(&cls)) { CoUninitialize(); return 2; }
+    window = CreateWindowExW(0, cls.lpszClassName, L"FileBatch Tools - Native Ribbon Lab", WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT, CW_USEDEFAULT, 900, 450, nullptr, nullptr, instance, nullptr);
+    if (!window) { CoUninitialize(); return 3; }
+    RibbonApp* app = new (std::nothrow) RibbonApp();
+    if (!app) { DestroyWindow(window); CoUninitialize(); return 4; }
+    bool initialized = false;
+    hr = CoCreateInstance(CLSID_UIRibbonFramework, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&framework));
+    if (SUCCEEDED(hr)) {
+        hr = framework->Initialize(window, app);
+        initialized = SUCCEEDED(hr);
+        if (initialized) hr = framework->LoadUI(instance, L"FILEBATCH_RIBBON_RIBBON");
+    }
+    app->Release();
+    if (FAILED(hr)) {
+        wchar_t error[128]{};
+        wsprintfW(error, L"Ribbon initialization failed: 0x%08X", static_cast<unsigned int>(hr));
+        MessageBoxW(window, error, L"Ribbon Lab", MB_OK | MB_ICONERROR);
+        if (framework) {
+            if (initialized) framework->Destroy();
+            framework->Release(); framework = nullptr;
+        }
+        DestroyWindow(window); CoUninitialize(); return 5;
+    }
+    ShowWindow(window, show); UpdateWindow(window);
+    MSG msg{}; BOOL result;
+    while ((result = GetMessageW(&msg, nullptr, 0, 0)) > 0) { TranslateMessage(&msg); DispatchMessageW(&msg); }
+    if (framework) { framework->Destroy(); framework->Release(); framework = nullptr; }
+    CoUninitialize();
+    return result == -1 ? 6 : static_cast<int>(msg.wParam);
+}
