@@ -17,3 +17,5 @@
 - User verified all three Classic Explorer toolbar commands and standalone native ribbon callbacks on Windows.
 - Research consolidated into main. Six compiled samples and Explorer resource passed reference and tab/group hierarchy checks (272 commands, 340 references, 40 group lists, 65 group references).
 - Partial roundtrip.py passed exact byte comparison on all seven uploaded binaries in the analysis environment. Opaque sections and group payloads retained; relocation and native Explorer integration remain unimplemented.
+
+- User confirmed round-trip and fixed-length mutation on Windows; uploaded relocated.bml verified against the expected SHA256. Standalone second-tab insertion tested against uploaded base/group/tab samples: 1,858 bytes, exact compiler match. Sample-specific offsets and donor template; no general Explorer insertion or runtime proof yet. Output stays under ignored ribbon-lab/build/diff/.
