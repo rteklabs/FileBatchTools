@@ -3,7 +3,11 @@
 #include <windows.h>
 #include <uiribbon.h>
 #include <new>
+#ifdef FILEBATCH_INSERTED
+#include "tab.h"
+#else
 #include "Sample.h"
+#endif
 
 static IUIFramework* framework = nullptr;
 static HWND window = nullptr;
@@ -44,6 +48,9 @@ public:
             case cmdRename: label = L"Batch Rename command received"; break;
             case cmdConvert: label = L"Convert Image command received"; break;
             case cmdJpeg: label = L"Quick JPEG command received"; break;
+#ifdef FILEBATCH_INSERTED
+            case cmdExtra: label = L"Inserted tab command received"; break;
+#endif
             default: return S_OK;
         }
         MessageBoxW(window, label, L"Ribbon Lab - command test only", MB_OK | MB_ICONINFORMATION);
@@ -101,7 +108,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     if (SUCCEEDED(hr)) {
         hr = framework->Initialize(window, app);
         initialized = SUCCEEDED(hr);
+        #ifdef FILEBATCH_INSERTED
+        if (initialized) hr = framework->LoadUI(instance, L"DIFF_tab_RIBBON");
+#else
         if (initialized) hr = framework->LoadUI(instance, L"FILEBATCH_RIBBON_RIBBON");
+#endif
     }
     app->Release();
     if (FAILED(hr)) {
