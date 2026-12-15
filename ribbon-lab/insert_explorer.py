@@ -40,7 +40,7 @@ def sections(d):
     rows=list(struct.iter_unpack('<HII',d[table+4:]))
     return count_at,count,end,layout,table,rows,ids,resources
 
-def build(original,donor):
+def build(original,donor,mode0_trial=False):
     require(hashlib.sha256(original).hexdigest()==EXPLORER,'Unsupported Explorer resource hash')
     require(hashlib.sha256(donor).hexdigest()==DONOR,'Unsupported donor hash')
     count_at,count,end,layout,table,rows,ids,res=sections(original)
@@ -76,6 +76,9 @@ def build(original,donor):
     tab=bytearray(original[0x52a6:0x52be])
     require(tab==bytes.fromhex('16001a001018000301013d04010101000301103e55640000'),'Unexpected Home tab template')
     struct.pack_into('<H',tab,17,30000)
+    if mode0_trial:
+        # Controlled trial: keep revision 2 unique symbols, use the simple donor-style tab without a mode property.
+        tab=bytearray(bytes.fromhex('16001a00101300020101000330753e00000000'))
     growth=len(commands)+len(symbols); delta=growth+len(tab)
     new_list=table+delta; struct.pack_into('<I',tab,len(tab)-4,new_list)
     head=bytearray(original[:end]); struct.pack_into('<I',head,count_at,count+5); head.extend(commands)
@@ -98,7 +101,7 @@ def build(original,donor):
         require((cid,sec,moved(p)) in nr and result[moved(p):moved(p)+7]==original[p:p+7],'Existing node header changed')
     for p,v in pointers: require(u32(result,moved(p))==moved(v),'Pointer relocation mismatch')
     for cid,sec,p in nr: require(nl<=p<nt and result[p:p+2]==b'\x16\x00','Invalid reference target')
-    report=dict(original_size=len(original),candidate_size=len(result),commands=nc,references=len(nr),relocated_pointers=len(pointers),ordinary_tabs=7,sha256=hashlib.sha256(result).hexdigest(),labels=dict(zip(label_ids,LABELS)),runtime_validated=False,revision=2,symbols=NAMES)
+    report=dict(original_size=len(original),candidate_size=len(result),commands=nc,references=len(nr),relocated_pointers=len(pointers),ordinary_tabs=7,sha256=hashlib.sha256(result).hexdigest(),labels=dict(zip(label_ids,LABELS)),runtime_validated=False,revision=3 if mode0_trial else 2,symbols=NAMES)
     return result,report
 
 def main():
