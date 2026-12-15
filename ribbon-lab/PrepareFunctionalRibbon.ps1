@@ -10,7 +10,7 @@ if($project -ne 'D:\Scripts\FileBatchTools'){throw 'This experimental mod curren
 & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'BuildRibbonIcons.ps1')
 if($LASTEXITCODE -ne 0){throw 'Icon generation failed'}
 foreach($id in 30002..30004){foreach($size in @(16,32)){
-    $icon=Join-Path $out "icons\$id-$size.bmp"
+    $icon=Join-Path $out "icons\$id-$size.png"
     if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw "Missing icon: $icon"}
 }}
 Get-Content (Join-Path $PSScriptRoot 'windhawk\filebatch-native-ribbon.wh.cpp') -Raw | Set-Clipboard
