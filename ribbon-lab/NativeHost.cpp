@@ -3,6 +3,22 @@
 #include <windows.h>
 #include <uiribbon.h>
 #include <new>
+#include <cstdio>
+#include <cwchar>
+
+#ifdef FILEBATCH_EXPLORER
+static void trace(const wchar_t* event, UINT32 id, unsigned value) {
+    wchar_t path[MAX_PATH]{};
+    DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (!n || n >= MAX_PATH || n + 4 >= MAX_PATH) return;
+    wcscat_s(path, L".log");
+    FILE* file = nullptr;
+    if (_wfopen_s(&file, path, L"a") == 0 && file) {
+        fwprintf(file, L"%ls id=%u value=%u\n", event, id, value);
+        fclose(file);
+    }
+}
+#endif
 #if defined(FILEBATCH_EXPLORER)
 #define cmdRename 30002
 #define cmdConvert 30003
@@ -39,7 +55,12 @@ public:
         if (window) InvalidateRect(window, nullptr, TRUE);
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE OnCreateUICommand(UINT32, UI_COMMANDTYPE, IUICommandHandler** handler) override {
+    HRESULT STDMETHODCALLTYPE OnCreateUICommand(UINT32 id, UI_COMMANDTYPE type, IUICommandHandler** handler) override {
+#ifdef FILEBATCH_EXPLORER
+        trace(L"create", id, static_cast<unsigned>(type));
+#else
+        (void)id; (void)type;
+#endif
         if (!handler) return E_POINTER;
         *handler = static_cast<IUICommandHandler*>(this);
         AddRef(); return S_OK;
@@ -60,7 +81,12 @@ public:
         MessageBoxW(window, label, L"Ribbon Lab - command test only", MB_OK | MB_ICONINFORMATION);
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32, REFPROPERTYKEY, const PROPVARIANT*, PROPVARIANT*) override {
+    HRESULT STDMETHODCALLTYPE UpdateProperty(UINT32 id, REFPROPERTYKEY key, const PROPVARIANT*, PROPVARIANT*) override {
+#ifdef FILEBATCH_EXPLORER
+        trace(L"property", id, key.pid);
+#else
+        (void)id; (void)key;
+#endif
         return E_NOTIMPL;
     }
 };
@@ -121,6 +147,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
 #endif
     }
     app->Release();
+#ifdef FILEBATCH_EXPLORER
+    trace(L"LoadUI", 0, static_cast<unsigned>(hr));
+#endif
     if (FAILED(hr)) {
         wchar_t error[128]{};
         wsprintfW(error, L"Ribbon initialization failed: 0x%08X", static_cast<unsigned int>(hr));
