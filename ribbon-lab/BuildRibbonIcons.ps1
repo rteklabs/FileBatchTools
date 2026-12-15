@@ -1,4 +1,4 @@
-# Render original vector geometry through WPF; native ribbon consumes BMP.
+# Render original vector geometry through WPF; export transparent PNG assets.
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationCore,PresentationFramework,WindowsBase
 $out=Join-Path $PSScriptRoot 'build\research\icons'
@@ -27,7 +27,6 @@ foreach($id in $icons.Keys){
     foreach($size in @(16,32)){
         $visual=New-Object Windows.Media.DrawingVisual
         $dc=$visual.RenderOpen()
-        $dc.DrawRectangle([Windows.Media.Brushes]::White,$null,[Windows.Rect]::new(0,0,$size,$size))
         $dc.PushTransform([Windows.Media.ScaleTransform]::new($size/32.0,$size/32.0))
         foreach($part in $icons[$id]){
             $geometry=[Windows.Media.Geometry]::Parse($part[0])
@@ -42,10 +41,10 @@ foreach($id in $icons.Keys){
         $dc.Pop();$dc.Close()
         $render=[Windows.Media.Imaging.RenderTargetBitmap]::new($size,$size,96,96,[Windows.Media.PixelFormats]::Pbgra32)
         $render.Render($visual)
-        $converted=[Windows.Media.Imaging.FormatConvertedBitmap]::new($render,[Windows.Media.PixelFormats]::Bgr24,$null,0)
-        $encoder=New-Object Windows.Media.Imaging.BmpBitmapEncoder
+        $converted=[Windows.Media.Imaging.FormatConvertedBitmap]::new($render,[Windows.Media.PixelFormats]::Bgra32,$null,0)
+        $encoder=New-Object Windows.Media.Imaging.PngBitmapEncoder
         $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($converted))
-        $stream=[IO.File]::Create((Join-Path $out "$id-$size.bmp"))
+        $stream=[IO.File]::Create((Join-Path $out "$id-$size.png"))
         try{$encoder.Save($stream)}finally{$stream.Dispose()}
     }
 }
