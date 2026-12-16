@@ -32,7 +32,7 @@ else:
     HEIF_ENABLED = False
 
 APP_NAME = 'FileBatch Tools'
-IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff', '.heic', '.heif', '.avif', '.ico'}
+IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.jfif', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff', '.heic', '.heif', '.avif', '.ico'}
 TARGET_FORMATS = {'Keep original': None, 'JPEG (.jpg)': ('JPEG', '.jpg'), 'PNG (.png)': ('PNG', '.png'), 'WebP (.webp)': ('WEBP', '.webp'), 'BMP (.bmp)': ('BMP', '.bmp'), 'TIFF (.tif)': ('TIFF', '.tif')}
 INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = {'CON', 'PRN', 'AUX', 'NUL'} | {f'COM{i}' for i in range(1, 10)} | {f'LPT{i}' for i in range(1, 10)}
@@ -213,6 +213,7 @@ class App(tk.Tk):
         for src in self.files:
             image = is_image(src)
             # Already-target-format images need no replacement; avoid lossy re-encoding.
+            # .jfif deliberately remains eligible for standardizing to .jpg.
             if replacing and (not image or src.suffix.lower() in {
                 'JPEG': ('.jpg', '.jpeg'), 'TIFF': ('.tif', '.tiff')
             }.get(fmt[0], (fmt[1],))):
@@ -348,35 +349,47 @@ class App(tk.Tk):
 
     def _convert(self, job: Job):
         with Image.open(job.source) as im:
-            # For animated inputs, export the first frame. Maintain correct phone rotation.
-            im.seek(0)
-            frame = ImageOps.exif_transpose(im.copy())
             fmt = job.format_name
-            if fmt in ('JPEG', 'BMP'):
-                if frame.mode in ('RGBA', 'LA') or ('transparency' in frame.info):
-                    rgba = frame.convert('RGBA')
-                    background = Image.new('RGB', rgba.size, 'white')
-                    background.paste(rgba, mask=rgba.getchannel('A'))
-                    frame = background
-                else:
-                    frame = frame.convert('RGB')
-            elif fmt == 'PNG' and frame.mode not in ('RGB', 'RGBA', 'L', 'LA', 'P'):
-                frame = frame.convert('RGBA')
-            elif fmt == 'WEBP' and frame.mode not in ('RGB', 'RGBA'):
-                frame = frame.convert('RGBA' if 'A' in frame.getbands() else 'RGB')
-            options = {}
-            if fmt == 'JPEG':
-                options = {'quality': 92, 'optimize': True}
-            elif fmt == 'WEBP':
-                options = {'quality': 92, 'method': 4}
+            # JFIF uses JPEG encoding. Preserve the exact bytes and embedded
+            # metadata when normalizing a real JFIF/JPEG to a .jpg file.
+            # For other encodings masquerading as .jfif, use regular conversion.
+            passthrough = (job.source.suffix.lower() == '.jfif' and
+                           fmt == 'JPEG' and im.format == 'JPEG')
+            if passthrough:
+                expected_size = im.size
+            else:
+                # For animated inputs, export the first frame. Maintain correct phone rotation.
+                im.seek(0)
+                frame = ImageOps.exif_transpose(im.copy())
+                if fmt in ('JPEG', 'BMP'):
+                    if frame.mode in ('RGBA', 'LA') or ('transparency' in frame.info):
+                        rgba = frame.convert('RGBA')
+                        background = Image.new('RGB', rgba.size, 'white')
+                        background.paste(rgba, mask=rgba.getchannel('A'))
+                        frame = background
+                    else:
+                        frame = frame.convert('RGB')
+                elif fmt == 'PNG' and frame.mode not in ('RGB', 'RGBA', 'L', 'LA', 'P'):
+                    frame = frame.convert('RGBA')
+                elif fmt == 'WEBP' and frame.mode not in ('RGB', 'RGBA'):
+                    frame = frame.convert('RGBA' if 'A' in frame.getbands() else 'RGB')
+                options = {}
+                if fmt == 'JPEG':
+                    options = {'quality': 92, 'optimize': True}
+                elif fmt == 'WEBP':
+                    options = {'quality': 92, 'method': 4}
+                expected_size = frame.size
             # Atomic output: save to temporary file then rename after successful encoding.
             fd, tempname = tempfile.mkstemp(prefix='.filebatch-', suffix=job.target.suffix, dir=job.target.parent)
             os.close(fd)
             try:
-                frame.save(tempname, format=fmt, **options)
+                if passthrough:
+                    shutil.copyfile(job.source, tempname)
+                else:
+                    frame.save(tempname, format=fmt, **options)
                 with Image.open(tempname) as output:
                     output.load()
-                    if output.format != fmt or output.size != frame.size:
+                    if output.format != fmt or output.size != expected_size:
                         raise OSError('Encoded image verification failed.')
                 # Windows rename fails on existing targets; POSIX rename would overwrite.
                 if os.name == 'nt':

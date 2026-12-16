@@ -1,6 +1,6 @@
 # AGENTS.md — FileBatch Tools
 
-Version: 0.2.2 (development; Windows validation pending). Windows 10/11, Python 3, Tkinter + Pillow. GUI: `filebatch.pyw`; installation: `install.py`, `install.bat`; removal: `uninstall.py`, `uninstall.bat`.
+Version: 0.2.3 (development; Windows validation pending). Windows 10/11, Python 3, Tkinter + Pillow. GUI: `filebatch.pyw`; installation: `install.py`, `install.bat`; removal: `uninstall.py`, `uninstall.bat`.
 
 ## Purpose
 Fast Explorer workflow for real-estate listing files: multi-file renaming and offline image conversion. Do not introduce cloud services, accounts, or background processes without an explicit request.
@@ -95,3 +95,6 @@ Fast Explorer workflow for real-estate listing files: multi-file renaming and of
 
 ## v0.2.2 — Suppress per-file recycle confirmation
 - Owner observed Windows asking for confirmation on every successful conversion. Keep one app batch confirmation; set IFileOperation FOF_NOCONFIRMATION with FOF_WANTNUKEWARNING and FOFX_RECYCLEONDELETE to skip ordinary recycle prompts while preserving the permanent-deletion warning. Do not change global Explorer settings or add a permanent-delete fallback. Cancel if Windows warns of permanent deletion. Mock flag tests pass; actual Windows dialog behavior still requires validation.
+
+## v0.2.3 — JFIF support
+- Add .jfif to the case-insensitive image extension allowlist. JFIF remains eligible for JPEG replacement even though .jpg/.jpeg are skipped. Confirm actual JPEG encoding with Pillow, then copy exact bytes to the same-directory temporary output, verify the decoded output and publish safely. Preserve embedded metadata and orientation tag; no recompression. If the detected format is not JPEG or target is not JPEG, use the normal conversion path. Existing collision and recycle safeguards unchanged. 17 headless tests passed; Windows runtime retest pending. No new dependencies or storage.

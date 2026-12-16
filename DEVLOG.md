@@ -47,3 +47,6 @@
 
 ## 0.2.2 — 2026-12-16 (development)
 - User observed per-image Windows Recycle Bin confirmation. Suppressed normal recycle confirmations using FOF_NOCONFIRMATION while preserving permanent-delete warnings with FOF_WANTNUKEWARNING and recycle-only intent. App batch confirmation remains. No system-wide changes. Mock flag regression test added. Windows retest pending.
+
+## 0.2.3 — 2026-12-16 (development)
+- Fixed JFIF images being excluded by the extension allowlist. Convert Image and Quick JPEG now accept .jfif/.JFIF, including replacement. JPEG-encoded JFIF to .jpg preserves exact bytes and embedded metadata, while other formats use regular conversion. Verify output before publishing/recycling. Five new JFIF tests (17 total passing), including collisions, invalid or mislabeled inputs and PNG conversion. Windows UI/recycling not re-tested; no dependency or native ribbon changes.

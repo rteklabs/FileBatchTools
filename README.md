@@ -1,4 +1,4 @@
-# FileBatch Tools — v0.2.2 (development)
+# FileBatch Tools — v0.2.3 (development)
 
 A compact Windows 10/11 batch file renamer and image converter. Built for working with listing photos directly in File Explorer.
 
@@ -14,7 +14,7 @@ You can also run `py -3 filebatch.pyw` to open it without a selection.
 ## Features
 
 - Rename *any* file type with numbering and patterns such as `Zest High Floor {n:02}` or `{original} - {n}`.
-- Convert images to JPEG, PNG, WebP, BMP, TIFF; read common formats including GIF and HEIC (with optional support).
+- Convert images to JPEG, PNG, WebP, BMP, TIFF; read common formats including JFIF, GIF and HEIC (with optional support).
 - Conversion retains the first frame of animated images; transparency is composited onto **white** for JPEG/BMP.
 - Images from phones are auto-rotated based on EXIF orientation.
 - Preview every output name before clicking **Process files**.
@@ -29,6 +29,8 @@ Choose Convert Image or Quick JPEG, turn off Batch rename, choose the format and
 Quick JPEG can remember your output choice; subsequent launches still prompt before processing. Uncheck Remember and process to clear the saved choice, or delete `.filebatch-settings.json`. Replace originals requires pywin32 in the app's Python interpreter (install.bat or `py -3 -m pip install pywin32`). Actual Windows recycle behavior is pending validation; automated tests use a mocked recycle operation.
 
 ## Notes
+
+- JFIF (.jfif, case-insensitive) is supported by Convert Image and Quick JPEG. Actual JPEG-encoded JFIF inputs normalized to .jpg retain exact file bytes and embedded metadata (including EXIF orientation); other targets use normal conversion. Replace originals verifies the new file before recycling, with numbered collision alternatives. Existing .jpg/.jpeg skip behavior is unchanged.
 
 - Renaming originals requires selecting **Rename originals (rename only)**. This option is intentionally unavailable when converting images.
 - Windows `Send to` is the most reliable built-in way to pass *multiple selected files* to a Python program. It is native Explorer integration (no shell extensions).
