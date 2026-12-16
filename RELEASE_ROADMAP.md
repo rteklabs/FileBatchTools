@@ -2,12 +2,13 @@
 Updated 2026-12-16 (Malaysia). Development on main.
 
 ## Current checkpoint
-Stable app VERSION 0.2.0; experimental Windhawk mod 0.0.5. Native Explorer tab and all three icons visually verified on the researched Windows 10 x64 build. v0.0.3 logs confirm rename, convert and JPEG launches with ten selected files each. v0.0.5 keeps the same selection bridge, but repeat end-to-end operations on disposable files before release. No public EXE or native installer/uninstaller exists yet. Current install.py/uninstall.py only manage the Python-based Send To and folder integrations. No proof of general Windows compatibility, production safety or VM status.
+Development app VERSION 0.2.1 (Windows validation pending; prior stable source 0.2.0); experimental Windhawk mod 0.0.5. Native Explorer tab and all three icons visually verified on the researched Windows 10 x64 build. v0.0.3 logs confirm rename, convert and JPEG launches with ten selected files each. v0.0.5 keeps the same selection bridge, but repeat end-to-end operations on disposable files before release. No public EXE or native installer/uninstaller exists yet. Current install.py/uninstall.py only manage the Python-based Send To and folder integrations. No proof of general Windows compatibility, production safety or VM status.
 
 ## Product decision (proposed)
 Ship a free offline FileBatchToolsSetup.exe with bundled Python runtime and image dependencies; standalone GUI and supported Send To/folder integration are the default. Native ribbon is an optional separately consented experimental Windows 10 component, only on validated builds and only after release gates. Windows 11 modern ribbon is not supported by this prototype. Do not require users to install Python, Visual Studio or edit source for the core application. Keep Classic Explorer optional and preserve existing settings. Do not build a custom injection engine. Prefer Windhawk's supported distribution/install mechanisms after verifying licensing, APIs and user consent; if no reliable supported automation exists, ship native add-on separately rather than blocking core release or manipulating Windhawk internals.
 
-## Phase 1 — Stabilize and verify (next session)
+## Phase 1 — Feature development, stabilize and verify (current phase)
+- [ ] Complete and finalize app functionality/UI before any EXE packaging, per owner decision. Validate new Replace originals mode and Quick JPEG preference on disposable Windows test files, including Recycle Bin restore, unavailable recycling, collision and cancel.
 - [ ] Preserve known-good mod 0.0.5 and current binary input hashes; record exact test build, candidate hash and resource DLL hash locally.
 - [ ] Run existing Python unit tests; extend tests for Unicode paths, duplicate/large selections, missing/malformed manifests, folders and virtual items, collisions, rename rollback, image orientation/transparency and cancel/no-op.
 - [ ] Audit in-place rename rollback and race-safe no-overwrite behavior, including cycles and partial failures. Never claim atomic batch rollback without tests.
@@ -44,4 +45,4 @@ Exit gate: clean-machine native add-on activation, rollback, uninstall and regre
 - [ ] Post-release: issue template, known issues, compatibility updates; no automatic updater initially. Use semantic app versions distinct from mod versions.
 
 ## Next session entry point
-Start Phase 1 regression and packaging preparation together; do not revisit solved ribbon rendering or icon experiments unless a regression occurs. The immediate deliverable is a tested standalone EXE build and a concrete installer project, not another isolated visual prototype. Keep AGENTS.md, DEVLOG.md, README.md, VERSION aligned; only bump stable VERSION when corresponding gates pass. Commit to main.
+Continue Phase 1 source-based functionality and regression; do not revisit solved ribbon rendering or icon experiments unless a regression occurs. Defer EXE and installer packaging until the owner finalizes the feature-complete app. Keep AGENTS.md, DEVLOG.md, README.md, VERSION aligned; only bump stable VERSION when corresponding gates pass. Commit to main.

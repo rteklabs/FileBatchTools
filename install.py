@@ -12,6 +12,10 @@ if not PYTHONW.exists():
     raise SystemExit('pythonw.exe was not found next to your Python installation.')
 
 print('Installing Python image dependencies...')
+try:
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'pywin32'])
+except subprocess.CalledProcessError:
+    print('Optional Recycle Bin support did not install. Replace originals will be unavailable.')
 subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'Pillow>=11.0'])
 try:
     subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'pillow-heif>=1.0'])

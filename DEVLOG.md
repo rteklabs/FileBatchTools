@@ -36,4 +36,11 @@
 - 2026-12-16: User screenshot confirms all three native ribbon icons visibly render with v0.0.5 transparent PNG/WIC premultiplied BGRA pipeline. Preserve this as the known-good icon approach for future Explorer tabs; 24-bit BMP pipeline did not render despite successful image factory calls. The precise isolated cause was not established because alpha handling and early assignment were changed together. Native command launches were previously verified in v0.0.3; retest operations with v0.0.5 before release. Production stability and broader compatibility remain unverified.
 
 ## Public release planning — 2026-12-16
-- Session checkpoint: actual Explorer tab, three native command launches and PNG icons observed; app 0.2.0 / experimental mod 0.0.5. Added RELEASE_ROADMAP.md with regression, portable EXE, setup/uninstall, optional native component, licensing and release gates. No packaging build or public release performed. Next session starts with regression and EXE packaging.
+- Session checkpoint: actual Explorer tab, three native command launches and PNG icons observed; app 0.2.0 / experimental mod 0.0.5. Added RELEASE_ROADMAP.md with regression, portable EXE, setup/uninstall, optional native component, licensing and release gates. No packaging build or public release performed. Next session starts with further feature development and regression; EXE packaging deferred until feature-complete.
+
+
+## 0.2.1 — 2026-12-16 (development)
+- Added conversion-only Same folder (replace originals) for Convert Image and Quick JPEG, with explicit confirmation, numbered collision alternatives, and skipping already-target-format/non-image inputs.
+- Verify decoded output before publishing; request Windows recycle-only IFileOperation through optional pywin32. No permanent-delete fallback; report unconfirmed recycling and retain converted copies. Actual Windows GUI, Recycle Bin and unusual volume behavior pending validation.
+- Quick JPEG output preference stored only in Git-ignored project-root .filebatch-settings.json; every batch still confirms. Fresh launches default to keeping originals.
+- 11 headless unit tests passed, including mocked recycling, corrupt source, collision, source change and settings. No changes to Windhawk/native ribbon, no EXE packaging. Owner requested source development until feature-complete, then package.

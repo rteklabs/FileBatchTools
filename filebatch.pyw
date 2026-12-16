@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+from quick_settings import SUBFOLDER, KEEP, REPLACE, RENAME, load_quick_output, save_quick_output
+from recycle import check_recycle_available, recycle_original
+
 try:
     from PIL import Image, ImageOps, ImageSequence, features
     PIL_ERROR = None
@@ -63,6 +66,7 @@ class Job:
     target: Path
     action: str
     format_name: str | None
+    replace_original: bool = False
 
 
 class App(tk.Tk):
@@ -77,12 +81,15 @@ class App(tk.Tk):
         self.start = tk.StringVar(value='1')
         self.rename = tk.BooleanVar(value=mode not in ('convert', 'jpeg'))
         self.convert = tk.StringVar(value='JPEG (.jpg)' if mode in ('convert', 'jpeg') else 'Keep original')
-        self.destination = tk.StringVar(value='Rename originals (rename only)' if mode == 'rename' else 'Same folder (keep originals)' if mode == 'jpeg' else 'Subfolder (FileBatch Output)')
+        self.mode = mode
+        remembered = load_quick_output() if mode == 'jpeg' else None
+        self.destination = tk.StringVar(value=RENAME if mode == 'rename' else (remembered or KEEP) if mode == 'jpeg' else SUBFOLDER)
+        self.remember_quick = tk.BooleanVar(value=remembered is not None)
         self.include_subfolders = tk.BooleanVar(value=False)
         self.status = tk.StringVar(value='Add files, or select files in Explorer → Send to → FileBatch Tools.')
         self._setup_ui()
         self.add_paths(startup_paths)
-        if mode == 'jpeg' and self.jobs:
+        if mode == 'jpeg' and remembered and self.jobs:
             self.after(150, self.process)
         for variable in (self.pattern, self.start, self.rename, self.convert, self.destination):
             variable.trace_add('write', lambda *_: self.refresh_preview())
@@ -117,11 +124,14 @@ class App(tk.Tk):
         ttk.Combobox(r2, textvariable=self.convert, values=list(TARGET_FORMATS), state='readonly', width=19).pack(side='left', padx=(8, 18))
         ttk.Label(r2, text='Output:').pack(side='left')
         ttk.Combobox(r2, textvariable=self.destination,
-                     values=['Subfolder (FileBatch Output)', 'Same folder (keep originals)', 'Rename originals (rename only)'],
+                     values=[SUBFOLDER, KEEP, REPLACE, RENAME],
                      state='readonly', width=31).pack(side='left', padx=(8, 0))
+        if self.mode == 'jpeg':
+            ttk.Checkbutton(settings, text='Remember Quick JPEG output (always confirm before processing)',
+                            variable=self.remember_quick).pack(anchor='w')
         ttk.Label(settings, text='Patterns: {n} = number, {n:02} = 01, 02..., {original} = original name. Non-image files can be renamed but not converted.', foreground='#526171').pack(anchor='w')
 
-        previews = ttk.LabelFrame(root, text='2  Preview — original files are never overwritten', padding=(8, 10, 8, 8))
+        previews = ttk.LabelFrame(root, text='2  Preview — check output names and actions', padding=(8, 10, 8, 8))
         previews.pack(fill='both', expand=True)
         columns = ('original', 'new', 'action')
         self.tree = ttk.Treeview(previews, columns=columns, show='headings', selectmode='extended')
@@ -130,7 +140,7 @@ class App(tk.Tk):
         self.tree.heading('action', text='Action')
         self.tree.column('original', width=320)
         self.tree.column('new', width=400)
-        self.tree.column('action', width=160)
+        self.tree.column('action', width=190)
         scrollbar = ttk.Scrollbar(previews, orient='vertical', command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
         self.tree.pack(side='left', fill='both', expand=True)
@@ -190,6 +200,9 @@ class App(tk.Tk):
         mode = self.destination.get()
         if mode.startswith('Rename originals') and fmt is not None:
             raise ValueError('Rename originals is available only without image conversion. Choose another output mode.')
+        replacing = mode == REPLACE
+        if replacing and (fmt is None or do_rename):
+            raise ValueError('Replace originals is conversion only. Turn off Batch rename and choose an image format.')
         try:
             number = int(self.start.get())
         except ValueError:
@@ -199,6 +212,11 @@ class App(tk.Tk):
         jobs = []
         for src in self.files:
             image = is_image(src)
+            # Already-target-format images need no replacement; avoid lossy re-encoding.
+            if replacing and (not image or src.suffix.lower() in {
+                'JPEG': ('.jpg', '.jpeg'), 'TIFF': ('.tif', '.tiff')
+            }.get(fmt[0], (fmt[1],))):
+                continue
             stem = src.stem
             if do_rename:
                 try:
@@ -221,7 +239,9 @@ class App(tk.Tk):
             action = 'Convert' if image and fmt else 'Rename'
             if image and fmt and do_rename:
                 action = 'Rename + convert'
-            jobs.append(Job(src, target, action, fmt[0] if image and fmt else None))
+            if replacing:
+                action = 'Convert + recycle original'
+            jobs.append(Job(src, target, action, fmt[0] if image and fmt else None, replacing))
         return jobs
 
     def refresh_preview(self):
@@ -236,7 +256,8 @@ class App(tk.Tk):
             return
         for i, job in enumerate(self.jobs):
             self.tree.insert('', 'end', iid=str(self.files.index(job.source)), values=(job.source.name, job.target.name, job.action))
-        self.status.set(f'{len(self.files)} file(s) selected · {len(self.jobs)} action(s) ready · Output names previewed above.')
+        note = ' · Non-images and already-target-format files skipped.' if self.destination.get() == REPLACE else ''
+        self.status.set(f'{len(self.files)} file(s) selected · {len(self.jobs)} action(s) ready' + note)
         self.run_button.configure(state='normal' if self.jobs else 'disabled')
 
     def process(self):
@@ -249,13 +270,32 @@ class App(tk.Tk):
             messagebox.showerror('HEIC support missing', 'Install optional HEIC support by running: py -m pip install pillow-heif')
             return
         inplace = self.destination.get().startswith('Rename originals')
+        replacing = self.destination.get() == REPLACE
         description = 'rename the original files' if inplace else 'create new files and keep the originals'
-        if not messagebox.askyesno('Confirm batch operation', f'Process {len(self.jobs)} file(s)?\n\nThis will {description}.\nExisting files will not be overwritten.'):
+        if replacing:
+            try:
+                check_recycle_available()
+            except OSError as exc:
+                messagebox.showerror('Replace originals unavailable', str(exc))
+                return
+            description = ('create and verify converted images, then request Windows to move each original to the Recycle Bin. '
+                           'If recycling fails, both files are kept when possible')
+        warning = ('\nConversion can lose metadata, transparency, animation or quality. '
+                   'Recycle Bin retention depends on Windows settings. Cancel any Windows prompt to permanently delete files.' if replacing else '')
+        if not messagebox.askyesno('Confirm batch operation', f'Process {len(self.jobs)} file(s)?\n\nThis will {description}.\nExisting files will not be overwritten.' + warning, default='no' if replacing else 'yes'):
             return
+        if self.mode == 'jpeg':
+            try:
+                remember = (self.remember_quick.get() and not self.rename.get() and
+                            self.convert.get() == 'JPEG (.jpg)' and not inplace)
+                save_quick_output(self.destination.get() if remember else None)
+            except OSError as exc:
+                messagebox.showwarning('Preference not saved', str(exc))
         self.run_button.configure(state='disabled')
         self.update_idletasks()
         success = 0
         errors = []
+        replaced_sources = []
         if inplace:
             success, errors = self._rename_originals()
         else:
@@ -265,7 +305,10 @@ class App(tk.Tk):
                     # Re-check collision: another program may have created the output since preview.
                     if job.target.exists():
                         raise FileExistsError(f'Output already exists: {job.target.name} (refresh preview)')
-                    if job.format_name:
+                    if job.replace_original:
+                        self._replace_image(job)
+                        replaced_sources.append(job.source)
+                    elif job.format_name:
                         self._convert(job)
                     else:
                         shutil.copy2(job.source, job.target)
@@ -274,11 +317,34 @@ class App(tk.Tk):
                     errors.append(f'{job.source.name}: {exc}')
                 self.status.set(f'Processing {success + len(errors)}/{len(self.jobs)} · Success: {success} · Errors: {len(errors)}')
                 self.update_idletasks()
+        if replacing:
+            self.files = [p for p in self.files if p not in replaced_sources]
         self.refresh_preview()
         message = f'Completed: {success} file(s).'
         if errors:
             message += f'\nFailed: {len(errors)}\n\n' + '\n'.join(errors[:8])
         (messagebox.showwarning if errors else messagebox.showinfo)('Batch finished', message)
+
+    def _replace_image(self, job: Job):
+        if job.source.is_symlink() or job.source.resolve() == job.target.resolve():
+            raise ValueError('Replace originals requires distinct regular source and output files.')
+        def fingerprint(path):
+            stat = path.stat()
+            return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+        original = fingerprint(job.source)
+        self._convert(job)
+        try:
+            if fingerprint(job.source) != original:
+                raise OSError('Original changed during conversion.')
+            with Image.open(job.target) as output:
+                output.load()
+                if output.format != job.format_name:
+                    raise OSError('Output format verification failed.')
+            if fingerprint(job.source) != original:
+                raise OSError('Original changed during verification.')
+            recycle_original(job.source)
+        except Exception as exc:
+            raise OSError(f'Converted copy saved as {job.target.name}; recycling not confirmed: {exc}') from exc
 
     def _convert(self, job: Job):
         with Image.open(job.source) as im:
@@ -308,9 +374,15 @@ class App(tk.Tk):
             os.close(fd)
             try:
                 frame.save(tempname, format=fmt, **options)
-                if job.target.exists():
-                    raise FileExistsError(f'Output already exists: {job.target.name}')
-                os.rename(tempname, job.target)
+                with Image.open(tempname) as output:
+                    output.load()
+                    if output.format != fmt or output.size != frame.size:
+                        raise OSError('Encoded image verification failed.')
+                # Windows rename fails on existing targets; POSIX rename would overwrite.
+                if os.name == 'nt':
+                    os.rename(tempname, job.target)
+                else:
+                    os.link(tempname, job.target)
             finally:
                 if os.path.exists(tempname):
                     os.unlink(tempname)

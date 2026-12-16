@@ -1,13 +1,13 @@
 # AGENTS.md — FileBatch Tools
 
-Version: 0.2.0. Windows 10/11, Python 3, Tkinter + Pillow. GUI: `filebatch.pyw`; installation: `install.py`, `install.bat`; removal: `uninstall.py`, `uninstall.bat`.
+Version: 0.2.1 (development; Windows validation pending). Windows 10/11, Python 3, Tkinter + Pillow. GUI: `filebatch.pyw`; installation: `install.py`, `install.bat`; removal: `uninstall.py`, `uninstall.bat`.
 
 ## Purpose
 Fast Explorer workflow for real-estate listing files: multi-file renaming and offline image conversion. Do not introduce cloud services, accounts, or background processes without an explicit request.
 
 ## Contract
 - Default mode is NON-DESTRUCTIVE: create outputs in `FileBatch Output`, keep original files unchanged.
-- Always preview destination filenames. Never overwrite an existing destination. Offer same-folder copies and explicit in-place rename (rename only).
+- Always preview destination filenames. Never overwrite an existing destination. Offer same-folder copies, explicit in-place rename (rename only), and explicit conversion + recycle (conversion only).
 - Preserve filename extensions for non-images. Maintain original image orientation via `ImageOps.exif_transpose`.
 - For transparency -> JPEG/BMP, composite over white. When converting animated files, use the first frame and disclose it.
 - All user-facing controls must actually work. Support multiple files and folders from Explorer.
@@ -20,7 +20,7 @@ Fast Explorer workflow for real-estate listing files: multi-file renaming and of
 - `HKCU\Software\Classes\Directory\shell\FileBatchTools` and `HKCU\Software\Classes\Directory\Background\shell\FileBatchTools` (installer creates/remover deletes).
 - Default outputs: `<each source parent>\FileBatch Output`.
 - Python packages installed via `pip` into the selected Python interpreter environment; exact site-packages location depends on Python installation.
-- No other external files or automatic cleanup.
+- Quick JPEG preference: project-root .filebatch-settings.json (Git-ignored); written only when processing with Remember checked, removed when processing without it. No automatic cleanup of user images. Windows manages the Recycle Bin.
 
 ## Next possibilities
 - Drag-and-drop support and thumbnail previews.
@@ -84,4 +84,11 @@ Fast Explorer workflow for real-estate listing files: multi-file renaming and of
 - 2026-12-16: User screenshot confirms all three native ribbon icons visibly render with v0.0.5 transparent PNG/WIC premultiplied BGRA pipeline. Preserve this as the known-good icon approach for future Explorer tabs; 24-bit BMP pipeline did not render despite successful image factory calls. The precise isolated cause was not established because alpha handling and early assignment were changed together. Native command launches were previously verified in v0.0.3; retest operations with v0.0.5 before release. Production stability and broader compatibility remain unverified.
 
 ## Next session — public release preparation (2026-12-16)
-- See RELEASE_ROADMAP.md for the authoritative phase gates and packaging/uninstall plan. Stable VERSION 0.2.0; known-good experimental native mod 0.0.5. User confirmed icons and prior functional launches. Start regression + portable EXE packaging next; no repeated ribbon discovery. Proposed free core setup EXE, optional separately consented native add-on, no production deployment before validation and owner approval. Do not ship Windows-derived resource DLLs. Record all installer-owned external paths, preserve user files and unrelated hosts, and verify complete removal.
+- See RELEASE_ROADMAP.md for the authoritative phase gates and packaging/uninstall plan. Stable VERSION 0.2.0; known-good experimental native mod 0.0.5. User confirmed icons and prior functional launches. Start feature development and regression next; defer EXE packaging until the feature-complete app is finalized; no repeated ribbon discovery. Proposed free core setup EXE, optional separately consented native add-on, no production deployment before validation and owner approval. Do not ship Windows-derived resource DLLs. Record all installer-owned external paths, preserve user files and unrelated hosts, and verify complete removal.
+
+## v0.2.1 — Replace originals and Quick JPEG
+- Conversion-only output mode `Same folder (replace originals)`; batch rename must be off. Do not silently re-encode images already in the selected format (JPEG and TIFF aliases included); skip non-images. Existing destination names get numbered alternatives. Preview and explicit confirmation for each batch, including remembered Quick JPEG replacement; never default to replacement on a fresh install.
+- Encode to a same-directory temporary file, fully decode and validate format/dimensions, publish without overwriting, check original fingerprint and re-read the new file, then request Windows IFileOperation recycling via pywin32 and FOFX_RECYCLEONDELETE. No legacy or permanent-delete fallback. Cancel any Windows permanent-delete prompt. Reject links and non-fixed drives for recycling. If conversion fails do not recycle; if recycle fails/unconfirmed, report the converted copy and retain it. OS recycle retention/settings, COM execution and unusual volume behavior need Windows validation. No batch-wide atomicity or permanent-delete guarantee beyond the explicit recycle-only request.
+- Quick JPEG without saved preference shows the output picker first; with saved preference uses prior output and opens confirmation, which can be declined to change settings. Settings path above; optional pywin32 dependency installed by install.py, or by the same interpreter using pip. Other modes still work without pywin32.
+- Headless unit tests use mock recycle calls and disposable image fixtures. Real Recycle Bin operation, cancel/unavailable/full bin, fixed vs removable/network paths and GUI preview require Windows testing before release. Do not test with irreplaceable photos.
+- Native ribbon mod remains untouched at 0.0.5. App development remains source-based on main. No EXE or installer packaging until finalization and regression gates.
