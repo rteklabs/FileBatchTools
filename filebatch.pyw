@@ -281,7 +281,7 @@ class App(tk.Tk):
             description = ('create and verify converted images, then request Windows to move each original to the Recycle Bin. '
                            'If recycling fails, both files are kept when possible')
         warning = ('\nConversion can lose metadata, transparency, animation or quality. '
-                   'Recycle Bin retention depends on Windows settings. Cancel any Windows prompt to permanently delete files.' if replacing else '')
+                   'Routine Recycle Bin prompts are suppressed; cancel any Windows warning about permanent deletion. Recycle Bin retention depends on Windows settings.' if replacing else '')
         if not messagebox.askyesno('Confirm batch operation', f'Process {len(self.jobs)} file(s)?\n\nThis will {description}.\nExisting files will not be overwritten.' + warning, default='no' if replacing else 'yes'):
             return
         if self.mode == 'jpeg':

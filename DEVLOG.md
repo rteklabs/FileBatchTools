@@ -44,3 +44,6 @@
 - Verify decoded output before publishing; request Windows recycle-only IFileOperation through optional pywin32. No permanent-delete fallback; report unconfirmed recycling and retain converted copies. Actual Windows GUI, Recycle Bin and unusual volume behavior pending validation.
 - Quick JPEG output preference stored only in Git-ignored project-root .filebatch-settings.json; every batch still confirms. Fresh launches default to keeping originals.
 - 11 headless unit tests passed, including mocked recycling, corrupt source, collision, source change and settings. No changes to Windhawk/native ribbon, no EXE packaging. Owner requested source development until feature-complete, then package.
+
+## 0.2.2 — 2026-12-16 (development)
+- User observed per-image Windows Recycle Bin confirmation. Suppressed normal recycle confirmations using FOF_NOCONFIRMATION while preserving permanent-delete warnings with FOF_WANTNUKEWARNING and recycle-only intent. App batch confirmation remains. No system-wide changes. Mock flag regression test added. Windows retest pending.

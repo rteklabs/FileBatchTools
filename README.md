@@ -1,4 +1,4 @@
-# FileBatch Tools — v0.2.1 (development)
+# FileBatch Tools — v0.2.2 (development)
 
 A compact Windows 10/11 batch file renamer and image converter. Built for working with listing photos directly in File Explorer.
 
@@ -24,7 +24,7 @@ You can also run `py -3 filebatch.pyw` to open it without a selection.
 - No cloud upload; operates entirely on your PC.
 
 ## Replace originals (v0.2.1)
-Choose Convert Image or Quick JPEG, turn off Batch rename, choose the format and select **Same folder (replace originals)** in Output. Check the preview and confirm. The tool encodes and verifies each new image before requesting Windows recycling of its original. Existing destinations get numbered filenames; already-target-format files and non-images are skipped. If conversion fails, no recycling is attempted; if recycling fails, the converted copy is retained and reported. Recycle Bin behavior depends on Windows, and replacement is limited to local fixed drives; cancel any prompt to permanently delete. Conversion itself can lose metadata, animation, transparency or quality. Test with disposable copies first.
+Choose Convert Image or Quick JPEG, turn off Batch rename, choose the format and select **Same folder (replace originals)** in Output. Check the preview and confirm once per batch. Routine Windows recycle confirmations are suppressed; permanent-deletion warnings remain enabled. The tool encodes and verifies each new image before requesting Windows recycling of its original. Existing destinations get numbered filenames; already-target-format files and non-images are skipped. If conversion fails, no recycling is attempted; if recycling fails, the converted copy is retained and reported. Recycle Bin behavior depends on Windows, and replacement is limited to local fixed drives; cancel any prompt to permanently delete. Conversion itself can lose metadata, animation, transparency or quality. Test with disposable copies first.
  
 Quick JPEG can remember your output choice; subsequent launches still prompt before processing. Uncheck Remember and process to clear the saved choice, or delete `.filebatch-settings.json`. Replace originals requires pywin32 in the app's Python interpreter (install.bat or `py -3 -m pip install pywin32`). Actual Windows recycle behavior is pending validation; automated tests use a mocked recycle operation.
 

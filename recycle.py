@@ -33,9 +33,11 @@ def recycle_original(path: Path) -> None:
             shell.CLSID_FileOperation, None, pythoncom.CLSCTX_INPROC_SERVER,
             shell.IID_IFileOperation)
         # FOFX_RECYCLEONDELETE (Windows 8+), no permanent-delete fallback.
-        # Leave confirmation UI enabled so Windows can report unavailable recycling.
+        # The app already confirms the batch. Suppress routine recycle prompts,
+        # but explicitly preserve Windows' warning if it would destroy the file.
         operation.SetOperationFlags(0x00080000 | 0x20000000 |
-                                    shellcon.FOF_NOERRORUI | shellcon.FOFX_EARLYFAILURE)
+                                    shellcon.FOF_NOERRORUI | shellcon.FOFX_EARLYFAILURE |
+                                    shellcon.FOF_NOCONFIRMATION | shellcon.FOF_WANTNUKEWARNING)
         item = shell.SHCreateItemFromParsingName(str(path), None, shell.IID_IShellItem)
         operation.DeleteItem(item, None)
         result = operation.PerformOperations()
